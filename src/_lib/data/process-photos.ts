@@ -4,8 +4,8 @@ import { execSync } from 'child_process'
 import sharp from 'sharp'
 import exifr from 'exifr'
 import convert from 'heic-convert'
-import axios from 'axios'
 import gauges from './gauges.js'
+import { PARAMETERS, fetchDailyMeans } from './usgs.js'
 
 interface PhotoEntry {
   filename: string
@@ -94,36 +94,26 @@ async function fetchUSGSDailyValues(
     return { cfs: null, height: null }
   }
 
-  const url = `https://waterservices.usgs.gov/nwis/dv/?sites=${gauge.id}&parameterCd=00060,00065&startDT=${dateStr}&endDT=${dateStr}&format=json`
-
-  try {
-    const response = await axios.get(url)
-    const timeSeries = response.data?.value?.timeSeries
-    if (!timeSeries || timeSeries.length === 0) {
-      console.warn(
-        `[process-photos] No USGS data for gauge ${gauge.id} on ${dateStr}`,
+  // fetchDailyMeans returns an empty list when USGS has no data or is down
+  const [cfs, height] = await Promise.all(
+    [PARAMETERS.discharge, PARAMETERS.gageHeight].map(async (parameter) => {
+      const values = await fetchDailyMeans(
+        gauge.id,
+        parameter,
+        dateStr,
+        dateStr,
       )
-      return { cfs: null, height: null }
-    }
+      return values.length ? values[0].value : null
+    }),
+  )
 
-    let cfs: number | null = null
-    let height: number | null = null
-
-    for (const series of timeSeries) {
-      const paramCode = series.variable?.variableCode?.[0]?.value
-      const value = parseFloat(series.values?.[0]?.value?.[0]?.value)
-      if (paramCode === '00060' && !isNaN(value)) cfs = value
-      if (paramCode === '00065' && !isNaN(value)) height = value
-    }
-
-    return { cfs, height }
-  } catch (err: any) {
+  if (cfs === null && height === null) {
     console.warn(
-      `[process-photos] USGS API error for gauge ${gauge.id} on ${dateStr}:`,
-      err.message,
+      `[process-photos] No USGS data for gauge ${gauge.id} on ${dateStr}`,
     )
-    return { cfs: null, height: null }
   }
+
+  return { cfs, height }
 }
 
 function isAlreadyProcessed(

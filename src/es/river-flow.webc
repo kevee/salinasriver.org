@@ -1,0 +1,10 @@
+---
+title: Caudal del río
+layout: default
+lang: es
+breadcrumbs:
+  - name: Inicio
+    link: /
+---
+
+<page-river-flow :@flow="riverFlow"></page-river-flow>

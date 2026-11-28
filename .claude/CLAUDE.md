@@ -66,12 +66,15 @@ src/
 
 - **Access points**: JSON files in `src/_data/accessPoints/`. Include lat/lon, county, gauge association, flow recommendations, GeoJSON directions, ADA accessibility, and bilingual translate blocks.
 - **Trips**: JSON files in `src/_data/trips/`. Include route as GeoJSON LineString, put-in/take-out points, and bilingual translate blocks.
-- **Gauges**: Fetched from USGS at build time (`src/_lib/data/fetch-gauges.ts`). Six stations with real-time flow (cfs) and height data.
+- **Gauges**: Fetched from USGS at build time (`src/_lib/data/fetch-gauges.ts`) through the Water Data API client in `src/_lib/data/usgs.ts`. Six stations with real-time flow (cfs) and height data. A missing reading is `null`, never `0`.
+- **River flow diagram**: The `/river-flow/` page is drawn from the station list in `src/_lib/river/system.ts`. Readings come from USGS, CDEC and San Luis Obispo County (`readings.ts`), the layout is pure (`layout.ts`), and planned dam releases are hand-maintained in `src/_data/releaseSchedule.json`.
 
 ## Commands
 
 - `npm run dev` - Start dev server (Eleventy with `--serve`)
 - `npm run build` - Full build (Eleventy + Pagefind indexing)
+- `npm test` - Tests for the river flow diagram's layout and summary rules
+- `RIVER_FIXTURE=summer npm run dev` - Preview the river flow diagram with canned readings (`summer`, `flood`, `dry`, `outage`)
 
 ## Style Conventions
 

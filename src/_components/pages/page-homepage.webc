@@ -17,6 +17,9 @@
           <a :href="u('/trips')" @text="t('trips')"></a>
         </li>
         <li>
+          <a :href="u('/river-flow')" @text="t('riverFlow.title')"></a>
+        </li>
+        <li>
           <a :href="u('/overview')" @text="t('overview')"></a>
         </li>
         <li class="language">
@@ -60,7 +63,7 @@
       font-size: 1.1rem;
       font-weight: 400;
       color: #666;
-      font-family: 'Open Sans', serif;
+      font-family: 'Open Sans', sans-serif;
     }
 
     .intro {

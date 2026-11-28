@@ -119,5 +119,64 @@
     "externalWebsites": "External websites",
     "externalWebsitesNearAccessPoints": "Near",
     "externalWebsitesRelatedTrips": "Related trips"
+  },
+  "riverFlow": {
+    "title": "River flow",
+    "intro": "How water is moving through the Salinas River system right now, from the headwaters to the ocean.",
+    "diagramHeading": "Upstream to downstream",
+    "diagramLabel": "The Salinas River system in river order, from Santa Margarita Lake to Monterey Bay",
+    "tributary": "Tributary",
+    "dry": "Dry",
+    "noReading": "No current reading",
+    "noReadingSince": "No reading since {{time}}",
+    "measured": "Measured",
+    "usgsGauge": "USGS gauge",
+    "reservoir": {
+      "full": "{{percent}}% full",
+      "acreFeet": "{{amount}} acre-feet",
+      "level": "Water level {{elevation}} ft, {{difference}} ft below full.",
+      "levelAbove": "Water level {{elevation}} ft, {{difference}} ft above full.",
+      "reported": "Storage as of {{time}}",
+      "noStorage": "No current storage reading."
+    },
+    "release": {
+      "planned": "The agency plans to average {{flow}} cfs in {{month}}. Plans can change.",
+      "monthToDate": "So far this month the release has averaged {{flow}} cfs.",
+      "notGauged": "No public gauge measures this release.",
+      "noPlan": "No release schedule has been published for this year.",
+      "agencyReports": "Agency reservoir reports"
+    },
+    "summary": {
+      "release": "Nacimiento Dam is releasing {{flow}} cfs.",
+      "allFlowing": "Water is flowing at every gauge on the Salinas River.",
+      "allDry": "The Salinas River is dry at every gauge.",
+      "flowing": "Water is flowing at {{places}}.",
+      "dry": "The river is dry at {{places}}.",
+      "noReading": "There is no current reading at {{places}}."
+    },
+    "legend": {
+      "title": "How to read the diagram",
+      "width": "A wider line means more water is flowing.",
+      "dry": "A dashed line is a dry riverbed.",
+      "unknown": "A dotted line has no current measurement.",
+      "tank": "Each tank is filled to the reservoir's share of its capacity. Tick marks show the minimum pool and, at Lake Nacimiento, the spillway.",
+      "notAMap": "The diagram is not a map. Stations are in river order, not spaced by distance."
+    },
+    "about": {
+      "title": "About this data",
+      "updates": "This page updates several times a day. Each reading shows when it was measured.",
+      "usgs": "Flow readings come from USGS stream gauges. Recent readings are provisional and USGS may revise them.",
+      "usgsLink": "USGS provisional data statement",
+      "storage": "Reservoir storage comes from the California Data Exchange Center and San Luis Obispo County. Lake Nacimiento and Lake San Antonio storage is reported a day or two behind.",
+      "planned": "Planned releases are monthly averages from the Monterey County Water Resources Agency's draft schedule dated {{date}}. The agency adjusts releases from day to day.",
+      "scheduleLink": "Dam release schedule"
+    }
+  },
+  "noReading": "No current reading",
+  "releaseSchedule": {
+    "month": "Month",
+    "combined": "Combined release",
+    "nacimiento": "Nacimiento",
+    "sanAntonio": "San Antonio"
   }
 }

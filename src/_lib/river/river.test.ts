@@ -1,0 +1,219 @@
+import '../i18n/init'
+import fs from 'node:fs'
+import path from 'node:path'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  ribbonWidth,
+  chainSegments,
+  layoutRows,
+  renderRow,
+  renderTank,
+  segmentState,
+  MIN_WIDTH,
+  MAX_WIDTH,
+} from './layout'
+import type { LayoutRow } from './layout'
+import { formatFlow } from './format'
+import { buildRiverFlow } from './view'
+import type { Readings } from './readings'
+import { stations } from './system'
+
+/**
+ * Run with `npm test`. These cover the rules that decide what the diagram
+ * claims about the river, using canned readings instead of live data.
+ */
+
+const fixture = (name: string): Readings =>
+  JSON.parse(
+    fs.readFileSync(
+      path.join(process.cwd(), 'src/_lib/river/fixtures', `${name}.json`),
+      'utf8',
+    ),
+  )
+
+const schedule = JSON.parse(
+  fs.readFileSync(
+    path.join(process.cwd(), 'src/_data/releaseSchedule.json'),
+    'utf8',
+  ),
+)
+
+const row = (flow: ReturnType<typeof buildRiverFlow>, id: string) => {
+  const found = flow.rows.find((r) => r.id === id)
+  assert.ok(found, `row ${id} exists`)
+  return found
+}
+
+test('ribbon width grows with flow and stays inside its limits', () => {
+  assert.equal(ribbonWidth(0), 0)
+  assert.equal(ribbonWidth(0.05), MIN_WIDTH)
+  assert.ok(ribbonWidth(60) < ribbonWidth(600))
+  assert.equal(ribbonWidth(30000), MAX_WIDTH)
+  // Square-root scale: four times the water is twice the width
+  assert.ok(Math.abs(ribbonWidth(400) / ribbonWidth(100) - 2) < 0.001)
+})
+
+test('a segment is dry only when both ends measured zero', () => {
+  assert.equal(segmentState({ from: 0, to: 0 }), 'dry')
+  assert.equal(segmentState({ from: 12, to: 0 }), 'water')
+  assert.equal(segmentState({ from: null, to: 0 }), 'unknown')
+  assert.equal(segmentState({ from: 5, to: null }), 'unknown')
+})
+
+test('two gauges meet halfway and a lake passes inflow in and release out', () => {
+  const tapered = chainSegments([100, 50], [false, false])
+  assert.deepEqual(tapered[0].tail, { from: 100, to: 75 })
+  assert.deepEqual(tapered[1].head, { from: 75, to: 50 })
+
+  // inflow gauge, lake, release gauge
+  const lake = chainSegments([20, undefined, 60], [false, false, false])
+  assert.deepEqual(lake[0].tail, { from: 20, to: 20 })
+  assert.deepEqual(lake[1].head, { from: 20, to: 20 })
+  assert.deepEqual(lake[1].tail, { from: 60, to: 60 })
+  assert.deepEqual(lake[2].head, { from: 60, to: 60 })
+})
+
+test('a missing reading never borrows a neighbor’s value', () => {
+  const segments = chainSegments([100, null, 40], [false, false, false])
+  assert.equal(segmentState(segments[1].head!), 'unknown')
+  assert.equal(segmentState(segments[1].tail!), 'unknown')
+  // The gauges on either side keep their own solid ribbon
+  assert.deepEqual(segments[0].tail, { from: 100, to: 100 })
+  assert.deepEqual(segments[2].head, { from: 40, to: 40 })
+})
+
+test('the mainstem only widens after a tributary joins', () => {
+  const rows: LayoutRow[] = [
+    { id: 'upper', lane: 'main', flow: 4 },
+    { id: 'inflow', lane: 'tributary', flow: 20 },
+    { id: 'lake', lane: 'tributary', flow: undefined },
+    { id: 'release', lane: 'tributary', flow: 60, joins: true },
+    { id: 'lower', lane: 'main', flow: 70 },
+  ]
+  const layout = layoutRows(rows)
+  // Beside the tributary, the mainstem still carries only its own water
+  assert.deepEqual(layout[1].main.tail, { from: 4, to: 4 })
+  assert.deepEqual(layout[2].main.tail, { from: 4, to: 4 })
+  // It widens in the row where the release joins
+  assert.deepEqual(layout[3].main.tail, { from: 4, to: 64 })
+  assert.equal(layout[3].joins, true)
+  assert.deepEqual(layout[3].tributary.tail, { from: 60, to: 60 })
+  // The next gauge tapers in from the estimate to its own reading
+  assert.deepEqual(layout[4].main.head, { from: 64, to: 70 })
+  // The tributary starts at its first station
+  assert.equal(layout[1].tributary.head, null)
+})
+
+test('an ungauged tributary joins as unknown and adds nothing', () => {
+  const layout = layoutRows([
+    { id: 'upper', lane: 'main', flow: 50 },
+    { id: 'release', lane: 'tributary', flow: null, joins: true },
+    { id: 'lower', lane: 'main', flow: 55 },
+  ])
+  assert.equal(segmentState(layout[1].tributary.tail!), 'unknown')
+  assert.deepEqual(layout[1].main.tail, { from: 50, to: 50 })
+  assert.match(renderRow(layout[1]), /rf-join-unknown/)
+})
+
+test('rows render water, dry and unknown reaches differently', () => {
+  const layout = layoutRows([
+    { id: 'a', lane: 'main', flow: 80 },
+    { id: 'b', lane: 'main', flow: 0 },
+    { id: 'c', lane: 'main', flow: 0 },
+    { id: 'd', lane: 'main', flow: null },
+  ])
+  assert.match(renderRow(layout[0]), /<polygon class="rf-water"/)
+  assert.match(renderRow(layout[2]), /class="rf-dry"/)
+  assert.match(renderRow(layout[3]), /class="rf-unknown"/)
+  // The drawing is decoration; the text carries the information
+  assert.match(renderRow(layout[0]), /aria-hidden="true"/)
+})
+
+test('the tank fills to the share of capacity and clamps over 100%', () => {
+  assert.match(renderTank(50), /height="15"/)
+  assert.match(renderTank(140), /height="30"/)
+  assert.match(renderTank(null), /rf-tank-unknown/)
+})
+
+test('low flows keep their decimals in both languages', () => {
+  assert.equal(formatFlow(0.05, 'en'), '0.05')
+  assert.equal(formatFlow(60.2, 'en'), '60.2')
+  assert.equal(formatFlow(60.2, 'es'), '60,2')
+  assert.equal(formatFlow(21400, 'en'), '21,400')
+})
+
+test('every station has a name in both languages, and link text with a link', () => {
+  for (const station of stations) {
+    for (const lang of ['en', 'es'] as const) {
+      assert.ok(station.translate[lang].name, `${station.id} ${lang} name`)
+      if (station.link) {
+        assert.ok(station.translate[lang].linkText, `${station.id} ${lang} link`)
+      }
+    }
+  }
+  // A tributary always ends by joining the mainstem
+  const tributaries = stations.filter((s) => s.lane === 'tributary')
+  assert.ok(tributaries.length > 0)
+  stations.forEach((station, i) => {
+    if (station.lane !== 'tributary' || station.joins) return
+    assert.equal(stations[i + 1]?.lane, 'tributary', `${station.id} joins`)
+  })
+})
+
+test('summer: releases are compared with the plan for the month', () => {
+  const flow = buildRiverFlow(fixture('summer'), schedule)
+  const release = row(flow, 'nacimientoRelease')
+  assert.equal(release.flow, 318)
+  assert.equal(release.release?.planned, 312) // July
+  assert.equal(release.release?.monthToDate, 309.6)
+  // San Antonio has a plan but no gauge
+  const sanAntonio = row(flow, 'sanAntonioRelease')
+  assert.equal(sanAntonio.release?.gauged, false)
+  assert.equal(sanAntonio.release?.planned, 252)
+  assert.equal(sanAntonio.status, 'unknown')
+  assert.match(flow.summary.en, /Nacimiento Dam is releasing 318 cfs/)
+  assert.match(flow.summary.en, /dry at Santa Margarita and Paso Robles/)
+  assert.match(flow.summary.es, /seco en Santa Margarita y Paso Robles/)
+})
+
+test('dry: the summary names where the river stops', () => {
+  const flow = buildRiverFlow(fixture('dry'), schedule)
+  assert.equal(row(flow, 'soledad').status, 'dry')
+  assert.match(flow.summary.en, /Water is flowing at Bradley and King City\./)
+  assert.match(
+    flow.summary.en,
+    /dry at Santa Margarita, Paso Robles, Soledad, Chualar, and Spreckels\./,
+  )
+})
+
+test('flood: a lake over its full level reports as above full', () => {
+  const flow = buildRiverFlow(fixture('flood'), schedule)
+  const lake = row(flow, 'nacimientoLake')
+  assert.ok(lake.reservoir!.percent! > 100)
+  assert.ok(lake.reservoir!.feetBelowFull! < 0)
+  assert.equal(flow.summary.en.includes('every gauge'), true)
+})
+
+test('outage: missing and stale readings show as unknown, never as zero', () => {
+  const flow = buildRiverFlow(fixture('outage'), schedule)
+  const paso = row(flow, 'paso')
+  assert.equal(paso.flow, null)
+  assert.equal(paso.status, 'unknown')
+  // King City last reported five days ago
+  const kingCity = row(flow, 'kingCity')
+  assert.equal(kingCity.flow, null)
+  assert.equal(kingCity.status, 'unknown')
+  assert.ok(kingCity.lastSeen)
+  // No storage reading leaves the lake without a percentage
+  assert.equal(row(flow, 'nacimientoLake').reservoir?.percent, null)
+  assert.equal(row(flow, 'santaMargaritaLake').reservoir?.percent, null)
+  // The dam release is not announced when its gauge is down
+  assert.doesNotMatch(flow.summary.en, /is releasing/)
+  assert.match(flow.summary.en, /no current reading at Paso Robles/)
+})
+
+test('a schedule for another year is not shown as this year’s plan', () => {
+  const flow = buildRiverFlow(fixture('summer'), { ...schedule, year: 2025 })
+  assert.equal(row(flow, 'nacimientoRelease').release?.planned, null)
+})

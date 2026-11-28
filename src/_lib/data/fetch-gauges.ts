@@ -1,68 +1,47 @@
-import Fetch from '@11ty/eleventy-fetch'
 import gauges from './gauges.js'
 import type { Gauge } from './gauges.js'
+import { PARAMETERS, fetchLatest } from './usgs.js'
+import { usgsSites, usgsParameters } from './usgs-sites.js'
 
 /**
  * Represents a gauge with its current flow (cfs) and height measurements.
  * Extends the base Gauge type with additional measurement data.
  */
 type GaugeWithMeasurements = Gauge & {
-  /** The cubic feet per second measurement for the gauge */
-  cfs: number
-  /** The height measurement (in feet) for the gauge */
-  height: number
+  /** Cubic feet per second, or null when USGS has no current reading */
+  cfs: number | null
+  /** Gage height in feet, or null when USGS has no current reading */
+  height: number | null
+  /** ISO timestamp of the flow observation */
+  observedAt: string | null
+  /** True while USGS still marks the reading as provisional */
+  provisional: boolean
 }
 
 /**
- * Helper function that parses the time series data from the USGS API response.
- */
-const parseTimeseries = (timeSeries: any) => ({
-  gauge: parseInt(timeSeries.sourceInfo.siteCode[0].value, 10),
-  value: parseFloat(timeSeries.values[0].value[0].value),
-})
-
-/**
- * Fetches gauge data and organizes it into gauge information, cubic feet per second (cfs),
- * and gauge height measurements.
- * @returns An object containing gauges information, cfs measurements, and gauge height measurements
+ * Fetches the latest flow and gage height for each gauge.
+ *
+ * A missing reading is null, never 0. Zero means USGS measured a dry river.
+ * @returns The list of gauges with their latest measurements
  */
 const fetchGauges = async (): Promise<GaugeWithMeasurements[]> => {
-  const gaugeData = await Fetch(
-    `https://waterservices.usgs.gov/nwis/iv/?sites=${gauges
-      .map((gauge) => gauge.id)
-      .join(',')}&parameterCd=00060,00065&format=json`,
-    {
-      duration: '1d',
-      type: 'json',
-    }
-  )
+  const latest = await fetchLatest(usgsSites, usgsParameters)
 
-  if (!gaugeData.value.timeSeries) {
-    console.error('No time series data found')
-    return [...gauges].map((gauge) => ({
-      ...gauge,
-      cfs: 0,
-      height: 0,
-    }))
+  if (!Object.keys(latest).length) {
+    console.error('[fetch-gauges] No gauge readings found')
   }
 
-  const cfs = gaugeData.value.timeSeries
-    .filter(
-      (timeSeries) => timeSeries.variable.variableCode[0].value === '00060'
-    )
-    .map(parseTimeseries)
-
-  const gageHeight = gaugeData.value.timeSeries
-    .filter(
-      (timeSeries) => timeSeries.variable.variableCode[0].value === '00065'
-    )
-    .map(parseTimeseries)
-
-  return [...gauges].map((gauge) => ({
-    ...gauge,
-    cfs: cfs.find((cfs) => cfs.gauge === gauge.id)?.value || 0,
-    height: gageHeight.find((height) => height.gauge === gauge.id)?.value || 0,
-  }))
+  return gauges.map((gauge) => {
+    const cfs = latest[gauge.id]?.[PARAMETERS.discharge]
+    const height = latest[gauge.id]?.[PARAMETERS.gageHeight]
+    return {
+      ...gauge,
+      cfs: cfs ? cfs.value : null,
+      height: height ? height.value : null,
+      observedAt: cfs?.observedAt || height?.observedAt || null,
+      provisional: cfs?.provisional ?? true,
+    }
+  })
 }
 
 export default fetchGauges

@@ -1,0 +1,104 @@
+<div class="river-flow">
+  <h1 @text="t('riverFlow.title')"></h1>
+  <p class="river-flow-intro" @text="t('riverFlow.intro')"></p>
+  <p class="river-flow-summary" @text="flow.summary[page.lang]"></p>
+  <updated-at webc:nokeep></updated-at>
+
+  <h2 @text="t('riverFlow.diagramHeading')"></h2>
+  <river-diagram :@flow="flow"></river-diagram>
+
+  <section class="river-flow-legend">
+    <h2 @text="t('riverFlow.legend.title')"></h2>
+    <ul>
+      <li>
+        <svg viewBox="0 0 40 20" width="40" height="20" aria-hidden="true" focusable="false">
+          <polygon class="rf-water" points="0,8 40,2 40,18 0,12" />
+        </svg>
+        <span @text="t('riverFlow.legend.width')"></span>
+      </li>
+      <li>
+        <svg viewBox="0 0 40 20" width="40" height="20" aria-hidden="true" focusable="false">
+          <line class="rf-dry" x1="0" y1="10" x2="40" y2="10" />
+        </svg>
+        <span @text="t('riverFlow.legend.dry')"></span>
+      </li>
+      <li>
+        <svg viewBox="0 0 40 20" width="40" height="20" aria-hidden="true" focusable="false">
+          <line class="rf-unknown" x1="2" y1="10" x2="40" y2="10" />
+        </svg>
+        <span @text="t('riverFlow.legend.unknown')"></span>
+      </li>
+      <li>
+        <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false">
+          <rect class="rf-tank-body" x="5" y="5" width="30" height="30" rx="3" />
+          <rect class="rf-tank-water" x="5" y="20" width="30" height="15" />
+          <rect class="rf-tank-outline" x="5" y="5" width="30" height="30" rx="3" />
+          <line class="rf-tank-mark" x1="26" y1="31" x2="39" y2="31" />
+          <line class="rf-tank-mark" x1="26" y1="11" x2="39" y2="11" />
+        </svg>
+        <span @text="t('riverFlow.legend.tank')"></span>
+      </li>
+    </ul>
+    <p @text="t('riverFlow.legend.notAMap')"></p>
+  </section>
+
+  <section class="river-flow-about">
+    <h2 @text="t('riverFlow.about.title')"></h2>
+    <p @text="t('riverFlow.about.updates')"></p>
+    <p>
+      <span webc:nokeep @text="t('riverFlow.about.usgs')"></span>
+      <a
+        class="external-link"
+        href="https://waterdata.usgs.gov/provisional-data-statement/"
+        @text="t('riverFlow.about.usgsLink')"
+      ></a>
+    </p>
+    <p @text="t('riverFlow.about.storage')"></p>
+    <p>
+      <span
+        webc:nokeep
+        @text="t('riverFlow.about.planned', { date: formatDate(flow.schedule.draftDate) })"
+      ></span>
+      <a
+        :href="u('/overview/dam-release')"
+        @text="t('riverFlow.about.scheduleLink')"
+      ></a>
+    </p>
+  </section>
+</div>
+
+<style>
+  .river-flow {
+    font-family: 'Open Sans', sans-serif;
+  }
+  .river-flow-intro {
+    margin-bottom: 0.75rem;
+  }
+  .river-flow-summary {
+    font-weight: 700;
+    margin-bottom: 0;
+  }
+  .river-flow h2 {
+    margin-top: 2rem;
+    font-size: 1.3rem;
+  }
+  .river-flow-legend {
+    ul {
+      list-style: none;
+      margin: 0 0 1rem;
+    }
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    svg {
+      flex: none;
+      margin-top: 0.35rem;
+    }
+  }
+  .river-flow-about p {
+    margin-bottom: 0.75rem;
+  }
+</style>

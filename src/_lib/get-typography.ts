@@ -11,7 +11,7 @@ const getTypography = (): { fontImport: string; typography: string } => {
     baseFontSize: '20px',
     baseLineHeight: 1.666,
     headerFontFamily: ['Poppins', 'sans-serif'],
-    bodyFontFamily: ['Open Sans', 'serif'],
+    bodyFontFamily: ['Open Sans', 'sans-serif'],
   })
 
   const fontImport = fs

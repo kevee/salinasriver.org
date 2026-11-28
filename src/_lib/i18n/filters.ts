@@ -11,11 +11,14 @@ const addI18nFilters = (eleventyConfig) => {
   })
 
   // Add i18n filter that can be used in WebC components
-  eleventyConfig.addFilter('t', function (key) {
+  // Pass an object of values to fill {{placeholders}} in the string
+  eleventyConfig.addFilter('t', function (key, values) {
     const locale = this.page?.lang || 'en'
 
     i18next.changeLanguage(locale)
-    return i18next.t(key)
+    if (!values) return i18next.t(key)
+    // WebC escapes the output, so i18next must not escape it a second time
+    return i18next.t(key, { ...values, interpolation: { escapeValue: false } })
   })
 
   // Filter to transform input paths to URLs
@@ -55,7 +58,7 @@ const addI18nFilters = (eleventyConfig) => {
 
   eleventyConfig.addFilter('formatNumber', function (value) {
     if (value == null) return ''
-    return Number(value).toLocaleString()
+    return Number(value).toLocaleString(this.page?.lang || 'en')
   })
 
   eleventyConfig.addFilter('buildTime', function () {
