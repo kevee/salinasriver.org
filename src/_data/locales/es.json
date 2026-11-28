@@ -119,5 +119,64 @@
     "externalWebsites": "Sitios web externos",
     "externalWebsitesNearAccessPoints": "Cerca de",
     "externalWebsitesRelatedTrips": "Viajes relacionados"
+  },
+  "riverFlow": {
+    "title": "Caudal del río",
+    "intro": "Cómo se mueve el agua por el sistema del río Salinas en este momento, desde la cabecera hasta el mar.",
+    "diagramHeading": "De río arriba a río abajo",
+    "diagramLabel": "El sistema del río Salinas en orden río abajo, desde el lago Santa Margarita hasta la bahía de Monterey",
+    "tributary": "Afluente",
+    "dry": "Seco",
+    "noReading": "Sin lectura actual",
+    "noReadingSince": "Sin lectura desde el {{time}}",
+    "measured": "Medido el",
+    "usgsGauge": "Medidor del USGS",
+    "reservoir": {
+      "full": "{{percent}}% lleno",
+      "acreFeet": "{{amount}} acres-pie",
+      "level": "Nivel del agua: {{elevation}} pies, {{difference}} pies por debajo del nivel máximo.",
+      "levelAbove": "Nivel del agua: {{elevation}} pies, {{difference}} pies por encima del nivel máximo.",
+      "reported": "Almacenamiento al {{time}}",
+      "noStorage": "Sin lectura actual de almacenamiento."
+    },
+    "release": {
+      "planned": "La agencia prevé un promedio de {{flow}} pcs en {{month}}. Los planes pueden cambiar.",
+      "monthToDate": "En lo que va del mes, el desembalse ha promediado {{flow}} pcs.",
+      "notGauged": "Ningún medidor público mide este desembalse.",
+      "noPlan": "No se ha publicado un calendario de desembalses para este año.",
+      "agencyReports": "Informes de embalses de la agencia"
+    },
+    "summary": {
+      "release": "La presa de Nacimiento está desembalsando {{flow}} pcs.",
+      "allFlowing": "El agua fluye en todos los medidores del río Salinas.",
+      "allDry": "El río Salinas está seco en todos los medidores.",
+      "flowing": "El agua fluye en {{places}}.",
+      "dry": "El río está seco en {{places}}.",
+      "noReading": "No hay lectura actual en {{places}}."
+    },
+    "legend": {
+      "title": "Cómo leer el diagrama",
+      "width": "Una línea más ancha significa que fluye más agua.",
+      "dry": "Una línea discontinua es un cauce seco.",
+      "unknown": "Una línea de puntos no tiene medición actual.",
+      "tank": "Cada tanque se llena según la proporción de la capacidad del embalse. Las marcas indican el nivel mínimo y, en el lago Nacimiento, el aliviadero.",
+      "notAMap": "El diagrama no es un mapa. Las estaciones están en orden a lo largo del río, no separadas según la distancia."
+    },
+    "about": {
+      "title": "Acerca de estos datos",
+      "updates": "Esta página se actualiza varias veces al día. Cada lectura indica cuándo se midió.",
+      "usgs": "Las lecturas de caudal provienen de los medidores del USGS. Las lecturas recientes son provisionales y el USGS puede revisarlas.",
+      "usgsLink": "Declaración del USGS sobre datos provisionales",
+      "storage": "El almacenamiento de los embalses proviene del California Data Exchange Center y del condado de San Luis Obispo. El almacenamiento de los lagos Nacimiento y San Antonio se reporta con uno o dos días de retraso.",
+      "planned": "Los desembalses previstos son promedios mensuales del calendario preliminar de la Agencia de Recursos Hídricos del Condado de Monterey, con fecha del {{date}}. La agencia ajusta los desembalses día a día.",
+      "scheduleLink": "Calendario de desembalses"
+    }
+  },
+  "noReading": "Sin lectura actual",
+  "releaseSchedule": {
+    "month": "Mes",
+    "combined": "Desembalse combinado",
+    "nacimiento": "Nacimiento",
+    "sanAntonio": "San Antonio"
   }
 }

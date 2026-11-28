@@ -38,11 +38,17 @@
   <div>
     <dt @text="t('waterLevel')"></dt>
     <dd>
-      <span webc:nokeep @text="formatNumber(gauge(trip.gauge, 'cfs'))"></span>
-      <cfs></cfs>
-      <span @text="t('and')" webc:nokeep></span>
-      <span webc:nokeep @text="gauge(trip.gauge, 'height')"></span>
-      <span @text="t('feetDeep')" webc:nokeep></span>
+      <span webc:if="gauge(trip.gauge, 'cfs') != null">
+        <span webc:nokeep @text="formatNumber(gauge(trip.gauge, 'cfs'))"></span>
+        <cfs></cfs>
+        <span @text="t('and')" webc:nokeep></span>
+        <span webc:nokeep @text="gauge(trip.gauge, 'height')"></span>
+        <span @text="t('feetDeep')" webc:nokeep></span>
+      </span>
+      <span
+        webc:if="gauge(trip.gauge, 'cfs') == null"
+        @text="t('noReading')"
+      ></span>
       <flow-badge
         webc:nokeep
         :@gauge-name="trip.gauge"

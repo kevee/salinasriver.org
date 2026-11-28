@@ -29,6 +29,9 @@
             <a :href="u('/trips')" @text="t('trips')"></a>
           </li>
           <li>
+            <a :href="u('/river-flow')" @text="t('riverFlow.title')"></a>
+          </li>
+          <li>
             <a :href="u('/overview')" @text="t('overview')"></a>
           </li>
           <li class="language">

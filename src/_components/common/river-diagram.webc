@@ -1,0 +1,349 @@
+<ol class="rf" :aria-label="t('riverFlow.diagramLabel')">
+  <li
+    webc:for="row of flow.rows"
+    :class="'rf-row rf-row--' + row.lane + ' rf-row--' + row.kind"
+  >
+    <div class="rf-graph">
+      <div class="rf-lines" @raw="row.graph"></div>
+      <span
+        webc:if="row.node === 'tank'"
+        class="rf-node rf-node--tank"
+        @raw="row.tank"
+      ></span>
+      <span
+        webc:if="row.node !== 'tank'"
+        :class="'rf-node rf-node--' + row.node + ' rf-node--' + (row.status || 'none')"
+      ></span>
+    </div>
+
+    <div class="rf-text">
+      <h3 class="rf-name">
+        <span
+          class="rf-tributary"
+          webc:if="row.lane === 'tributary'"
+          @text="t('riverFlow.tributary')"
+        ></span>
+        <span webc:nokeep @text="row.translate[page.lang].name"></span>
+      </h3>
+      <p
+        class="rf-note"
+        webc:if="row.translate[page.lang].note"
+        @text="row.translate[page.lang].note"
+      ></p>
+
+      <!-- A measured flow -->
+      <p class="rf-reading" webc:if="row.status === 'water' || row.status === 'dry'">
+        <strong class="rf-value" @text="formatFlow(row.flow)"></strong>
+        <cfs></cfs>
+        <span
+          class="rf-badge"
+          webc:if="row.status === 'dry'"
+          @text="t('riverFlow.dry')"
+        ></span>
+      </p>
+      <p
+        class="rf-reading rf-reading--none"
+        webc:if="row.status === 'unknown' && row.usgsUrl && !row.lastSeen"
+        @text="t('riverFlow.noReading')"
+      ></p>
+      <p
+        class="rf-reading rf-reading--none"
+        webc:if="row.status === 'unknown' && row.usgsUrl && row.lastSeen"
+        @text="t('riverFlow.noReadingSince', { time: formatShortDateTime(row.lastSeen) })"
+      ></p>
+
+      <!-- A reservoir -->
+      <p class="rf-reading" webc:if="row.reservoir && row.reservoir.percent !== null">
+        <strong
+          class="rf-value"
+          @text="t('riverFlow.reservoir.full', { percent: formatDecimal(row.reservoir.percent, 0) })"
+        ></strong>
+        <span
+          class="rf-amount"
+          @text="t('riverFlow.reservoir.acreFeet', { amount: formatDecimal(row.reservoir.acreFeet, 0) })"
+        ></span>
+      </p>
+      <p
+        class="rf-reading rf-reading--none"
+        webc:if="row.reservoir && row.reservoir.percent === null"
+        @text="t('riverFlow.reservoir.noStorage')"
+      ></p>
+      <p
+        class="rf-detail"
+        webc:if="row.reservoir && row.reservoir.elevation !== null && row.reservoir.feetBelowFull >= 0"
+        @text="t('riverFlow.reservoir.level', { elevation: formatDecimal(row.reservoir.elevation), difference: formatDecimal(row.reservoir.feetBelowFull) })"
+      ></p>
+      <p
+        class="rf-detail"
+        webc:if="row.reservoir && row.reservoir.elevation !== null && row.reservoir.feetBelowFull < 0"
+        @text="t('riverFlow.reservoir.levelAbove', { elevation: formatDecimal(row.reservoir.elevation), difference: formatDecimal(-row.reservoir.feetBelowFull) })"
+      ></p>
+
+      <!-- A dam release, compared with the agency's plan -->
+      <p
+        class="rf-reading rf-reading--none"
+        webc:if="row.release && !row.release.gauged"
+        @text="t('riverFlow.release.notGauged')"
+      ></p>
+      <p
+        class="rf-detail"
+        webc:if="row.release && row.release.planned !== null"
+        @text="t('riverFlow.release.planned', { flow: formatFlow(row.release.planned), month: monthName(row.release.month) })"
+      ></p>
+      <p
+        class="rf-detail"
+        webc:if="row.release && row.release.planned === null"
+        @text="t('riverFlow.release.noPlan')"
+      ></p>
+      <p
+        class="rf-detail"
+        webc:if="row.release && row.release.monthToDate !== null"
+        @text="t('riverFlow.release.monthToDate', { flow: formatFlow(row.release.monthToDate) })"
+      ></p>
+
+      <!-- Where the numbers came from, and when -->
+      <p class="rf-meta" webc:if="row.usgsUrl && !row.reservoir">
+        <span webc:if="row.observedAt">
+          <span webc:nokeep @text="t('riverFlow.measured')"></span>
+          <time
+            :datetime="row.observedAt"
+            @text="formatShortDateTime(row.observedAt)"
+          ></time>
+        </span>
+        <a
+          class="external-link"
+          :href="row.usgsUrl"
+          :aria-label="t('riverFlow.usgsGauge') + ': ' + row.translate[page.lang].name"
+          @text="t('riverFlow.usgsGauge')"
+        ></a>
+      </p>
+      <p class="rf-meta" webc:if="row.reservoir && row.reservoir.storageObservedAt">
+        <span
+          webc:if="row.reservoir.storageDateOnly"
+          @text="t('riverFlow.reservoir.reported', { time: formatShortDate(row.reservoir.storageObservedAt) })"
+        ></span>
+        <span
+          webc:if="!row.reservoir.storageDateOnly"
+          @text="t('riverFlow.reservoir.reported', { time: formatShortDateTime(row.reservoir.storageObservedAt) })"
+        ></span>
+        <a
+          class="external-link"
+          :href="row.reservoir.sourceUrl"
+          :aria-label="row.reservoir.sourceName[page.lang] + ': ' + row.translate[page.lang].name"
+          @text="row.reservoir.sourceName[page.lang]"
+        ></a>
+      </p>
+      <p class="rf-meta" webc:if="row.release && !row.release.gauged">
+        <a
+          class="external-link"
+          :href="flow.schedule.reservoirDataUrl"
+          @text="t('riverFlow.release.agencyReports')"
+        ></a>
+      </p>
+      <p class="rf-meta" webc:if="row.link">
+        <a :href="u(row.link)" @text="row.translate[page.lang].linkText"></a>
+      </p>
+    </div>
+  </li>
+</ol>
+
+<style>
+  /*
+   * The diagram is an ordered list. Each row draws its piece of the river on
+   * the left and says the same thing in text on the right.
+   */
+  :root {
+    --rf-water: var(--main-blue);
+    --rf-dry: #7a6240;
+    --rf-unknown: #6b6b6b;
+    --rf-ink: #1f2933;
+  }
+  .rf {
+    --rf-main-x: 26px;
+    --rf-tributary-x: 68px;
+    --rf-node-y: 24px;
+    /* The site's body font, with a sans-serif fallback if it fails to load */
+    font-family: 'Open Sans', sans-serif;
+    list-style: none;
+    margin: 1rem 0 2rem;
+    padding: 0;
+  }
+  .rf-row {
+    display: flex;
+    align-items: stretch;
+    margin: 0;
+  }
+  .rf-graph {
+    position: relative;
+    flex: none;
+    width: 92px;
+  }
+  .rf-lines svg {
+    position: absolute;
+    left: 0;
+    display: block;
+    overflow: visible;
+  }
+  .rf-head {
+    top: 0;
+  }
+  .rf-tail {
+    top: var(--rf-node-y);
+    height: calc(100% - var(--rf-node-y));
+  }
+
+  /* The river */
+  .rf-water {
+    fill: var(--rf-water);
+  }
+  .rf-dry,
+  .rf-unknown,
+  .rf-join {
+    fill: none;
+  }
+  .rf-dry,
+  .rf-join-dry {
+    stroke: var(--rf-dry);
+    stroke-width: 3;
+    stroke-dasharray: 8 6;
+  }
+  .rf-unknown,
+  .rf-join-unknown {
+    stroke: var(--rf-unknown);
+    stroke-width: 3;
+    stroke-dasharray: 0.1 7;
+    stroke-linecap: round;
+  }
+  .rf-join-water {
+    stroke: var(--rf-water);
+  }
+
+  /* Stations */
+  .rf-node {
+    position: absolute;
+    top: var(--rf-node-y);
+    left: var(--rf-main-x);
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+  }
+  .rf-row--tributary .rf-node {
+    left: var(--rf-tributary-x);
+  }
+  .rf-node--dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--rf-ink);
+  }
+  .rf-node--marker {
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border: 3px solid var(--rf-ink);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .rf-node--mouth {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--rf-water);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 3px var(--rf-water);
+  }
+  .rf-node--tank {
+    display: block;
+    line-height: 0;
+  }
+  .rf-tank-body {
+    fill: #fff;
+  }
+  .rf-tank-water {
+    fill: var(--rf-water);
+  }
+  .rf-tank-outline {
+    fill: none;
+    stroke: var(--rf-ink);
+    stroke-width: 2.5;
+  }
+  .rf-tank-mark {
+    stroke: var(--rf-ink);
+    stroke-width: 2;
+  }
+  .rf-tank-unknown .rf-tank-outline {
+    stroke: var(--rf-unknown);
+    stroke-dasharray: 3 3;
+  }
+
+  /* The text */
+  .rf-text {
+    flex: 1;
+    min-width: 0;
+    padding: 0.4rem 0 1.4rem 0.5rem;
+  }
+  .rf-text p {
+    margin: 0;
+  }
+  .rf .rf-name {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: var(--rf-ink);
+  }
+  .rf-tributary {
+    display: block;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--rf-unknown);
+  }
+  .rf-row--tributary .rf-text {
+    padding-top: 0.15rem;
+  }
+  .rf-note,
+  .rf-meta {
+    font-size: 0.8rem;
+    color: #595959;
+  }
+  .rf-detail {
+    font-size: 0.95rem;
+  }
+  .rf-value {
+    font-size: 1.25rem;
+  }
+  .rf-amount {
+    margin-left: 0.4rem;
+  }
+  .rf-reading--none {
+    font-size: 0.95rem;
+    color: #595959;
+    font-style: italic;
+  }
+  .rf-meta time {
+    white-space: nowrap;
+  }
+  .rf-badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.5rem;
+    border: 2px dashed var(--rf-dry);
+    border-radius: 3px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #5c4a2e;
+    vertical-align: middle;
+  }
+  .rf .rf-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    margin-top: 0.15rem;
+  }
+  .rf-meta .external-link::after {
+    margin-left: 0.25rem;
+  }
+</style>

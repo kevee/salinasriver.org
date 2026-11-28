@@ -1,5 +1,6 @@
 import fetchGauges from './fetch-gauges'
 import fetchLagoonGauge from './fetch-lagoon-gauge'
+import addRiverFlow from '../river'
 import type { GaugeWithMeasurements } from './fetch-gauges'
 
 interface AccessPoint {
@@ -14,11 +15,17 @@ const addGlobalData = async (eleventyConfig) => {
 
   //eleventyConfig.addGlobalData('lagoonGaugeHeight', fetchLagoonGauge)
 
+  // Readings and layout for the river flow diagram
+  await addRiverFlow(eleventyConfig)
+
   // If any guage data's height is greater than the flood level, set isFlooding to true
   eleventyConfig.addGlobalData(
     'eleventyComputed.isFlooding',
     () => (data) =>
-      data && data.gauges.some((gauge) => gauge.height >= gauge.flood),
+      data &&
+      data.gauges.some(
+        (gauge) => gauge.height != null && gauge.height >= gauge.flood,
+      ),
   )
 
   eleventyConfig.addGlobalData(

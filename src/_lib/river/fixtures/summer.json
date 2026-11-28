@@ -1,0 +1,188 @@
+{
+  "generatedAt": "2026-07-15T19:00:00.000Z",
+  "stations": {
+    "santaMargarita": {
+      "flow": {
+        "value": 0,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 1.5,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "paso": {
+      "flow": {
+        "value": 0,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 1.5,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "nacimientoInflow": {
+      "flow": {
+        "value": 1.8,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 1.61,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "nacimientoRelease": {
+      "flow": {
+        "value": 318,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 2.99,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "sanAntonioInflow": {
+      "flow": {
+        "value": 0,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 1.5,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "bradley": {
+      "flow": {
+        "value": 541,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 3.44,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "sanLorenzo": {
+      "flow": {
+        "value": 0,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 1.5,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "kingCity": {
+      "flow": {
+        "value": 478,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 3.32,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "soledad": {
+      "flow": {
+        "value": 382,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 3.13,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "arroyoSeco": {
+      "flow": {
+        "value": 6.4,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 1.71,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "chualar": {
+      "flow": {
+        "value": 291,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 2.92,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "spreckels": {
+      "flow": {
+        "value": 176,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      },
+      "height": {
+        "value": 2.61,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "nacimientoLake": {
+      "elevation": {
+        "value": 771.4,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    },
+    "sanAntonioLake": {
+      "elevation": {
+        "value": 748.9,
+        "observedAt": "2026-07-15T18:30:00.000Z",
+        "provisional": true
+      }
+    }
+  },
+  "storage": {
+    "santaMargarita": {
+      "acreFeet": 17120.4,
+      "observedAt": "2026-07-15T18:40:00.000Z",
+      "dateOnly": false,
+      "elevation": 1296.1
+    },
+    "nacimiento": {
+      "acreFeet": 236400,
+      "observedAt": "2026-07-14",
+      "dateOnly": true
+    },
+    "sanAntonio": {
+      "acreFeet": 198700,
+      "observedAt": "2026-07-14",
+      "dateOnly": true
+    }
+  },
+  "monthToDate": {
+    "nacimientoRelease": {
+      "mean": 309.6,
+      "days": 14,
+      "through": "2026-07-14"
+    }
+  }
+}

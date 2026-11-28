@@ -1,0 +1,10 @@
+---
+title: River flow
+layout: default
+lang: en
+breadcrumbs:
+  - name: Home
+    link: /
+---
+
+<page-river-flow :@flow="riverFlow"></page-river-flow>

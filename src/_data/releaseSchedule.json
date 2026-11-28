@@ -1,0 +1,22 @@
+{
+  "year": 2026,
+  "status": "draft",
+  "draftDate": "2026-06-25",
+  "sourceName": "Monterey County Water Resources Agency",
+  "sourceUrl": "https://www.countyofmonterey.gov/home/showpublisheddocument/121560",
+  "reservoirDataUrl": "https://www.countyofmonterey.gov/government/government-links/water-resources-agency/projects-facilities/dams-and-reservoirs/historical-data",
+  "months": [
+    { "month": 1, "combined": 70, "nacimiento": 60, "sanAntonio": 10 },
+    { "month": 2, "combined": 72, "nacimiento": 62, "sanAntonio": 10 },
+    { "month": 3, "combined": 89, "nacimiento": 79, "sanAntonio": 10 },
+    { "month": 4, "combined": 249, "nacimiento": 230, "sanAntonio": 18 },
+    { "month": 5, "combined": 374, "nacimiento": 262, "sanAntonio": 112 },
+    { "month": 6, "combined": 460, "nacimiento": 264, "sanAntonio": 196 },
+    { "month": 7, "combined": 564, "nacimiento": 312, "sanAntonio": 252 },
+    { "month": 8, "combined": 623, "nacimiento": 320, "sanAntonio": 303 },
+    { "month": 9, "combined": 467, "nacimiento": 320, "sanAntonio": 147 },
+    { "month": 10, "combined": 212, "nacimiento": 181, "sanAntonio": 31 },
+    { "month": 11, "combined": 70, "nacimiento": 60, "sanAntonio": 10 },
+    { "month": 12, "combined": 70, "nacimiento": 60, "sanAntonio": 10 }
+  ]
+}

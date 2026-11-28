@@ -26,6 +26,9 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Optional. Raises the rate limit on the USGS Water Data API.
+          USGS_API_KEY: ${{ secrets.USGS_API_KEY }}
 
       - name: Add cname
         run: npm run deploy:cname
