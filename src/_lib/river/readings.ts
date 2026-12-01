@@ -4,13 +4,15 @@ import Fetch, { AssetCache } from '@11ty/eleventy-fetch'
 import { PARAMETERS, fetchLatest, fetchDailyMeans } from '../data/usgs.js'
 import type { UsgsReading } from '../data/usgs.js'
 import { usgsSites, usgsParameters } from '../data/usgs-sites.js'
+import { fetchFlood } from './flood.js'
+import type { FloodReading } from './flood.js'
 import { cdecStations, SLO_SALINAS_RESERVOIR } from './reservoirs.js'
 import { stations } from './system.js'
 import type { ReservoirId } from './system.js'
 
 /**
  * Everything the river flow diagram needs to know about today, gathered from
- * USGS, CDEC and San Luis Obispo County. Each source fails on its own: a
+ * USGS, CDEC, San Luis Obispo County and NOAA. Each source fails on its own: a
  * missing source leaves its part of the readings empty.
  */
 
@@ -49,6 +51,8 @@ type Readings = {
   storage: Partial<Record<ReservoirId, StorageReading>>
   /** Month-to-date mean release, keyed by station id. */
   monthToDate: Record<string, MonthToDate>
+  /** NOAA flood stages and forecasts, keyed by station id. */
+  flood?: Record<string, FloodReading>
 }
 
 const TIME_ZONE = 'America/Los_Angeles'
@@ -236,12 +240,13 @@ const fetchReadings = async (): Promise<Readings> => {
   }
 
   const now = new Date()
-  const [stationReadings, cdecStorage, santaMargarita, monthToDate] =
+  const [stationReadings, cdecStorage, santaMargarita, monthToDate, flood] =
     await Promise.all([
       fetchStationReadings(),
       fetchCdecStorage(now),
       fetchSantaMargaritaStorage(),
       fetchMonthToDate(now),
+      fetchFlood(),
     ])
 
   const storage = { ...cdecStorage }
@@ -252,6 +257,7 @@ const fetchReadings = async (): Promise<Readings> => {
     stations: stationReadings,
     storage,
     monthToDate,
+    flood,
   }
 }
 

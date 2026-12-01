@@ -152,7 +152,9 @@
       "allDry": "The Salinas River is dry at every gauge.",
       "flowing": "Water is flowing at {{places}}.",
       "dry": "The river is dry at {{places}}.",
-      "noReading": "There is no current reading at {{places}}."
+      "noReading": "There is no current reading at {{places}}.",
+      "flooding": "The river is above flood stage at {{places}}.",
+      "nearFlood": "The river is near flood stage at {{places}}."
     },
     "legend": {
       "title": "How to read the diagram",
@@ -169,7 +171,22 @@
       "usgsLink": "USGS provisional data statement",
       "storage": "Reservoir storage comes from the California Data Exchange Center and San Luis Obispo County. Lake Nacimiento and Lake San Antonio storage is reported a day or two behind.",
       "planned": "Planned releases are monthly averages from the Monterey County Water Resources Agency's draft schedule dated {{date}}. The agency adjusts releases from day to day.",
-      "scheduleLink": "Dam release schedule"
+      "scheduleLink": "Dam release schedule",
+      "flood": "Flood stages and forecasts come from NOAA's National Water Prediction Service. NOAA has not set a flood stage for every gauge, and its river level can differ from the USGS reading.",
+      "floodLink": "NOAA National Water Prediction Service"
+    },
+    "flood": {
+      "level": "River level {{stage}} ft, {{difference}} ft below flood stage.",
+      "levelAbove": "River level {{stage}} ft, {{difference}} ft above flood stage.",
+      "stageOnly": "Flood stage is {{stage}} ft.",
+      "forecast": "NOAA forecasts a peak of {{stage}} ft on {{time}}: {{category}}.",
+      "noaaLink": "NOAA flood forecast",
+      "category": {
+        "action": "Near flood stage",
+        "minor": "Minor flooding",
+        "moderate": "Moderate flooding",
+        "major": "Major flooding"
+      }
     }
   },
   "noReading": "No current reading",

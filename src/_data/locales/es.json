@@ -152,7 +152,9 @@
       "allDry": "El río Salinas está seco en todos los medidores.",
       "flowing": "El agua fluye en {{places}}.",
       "dry": "El río está seco en {{places}}.",
-      "noReading": "No hay lectura actual en {{places}}."
+      "noReading": "No hay lectura actual en {{places}}.",
+      "flooding": "El río está por encima del nivel de inundación en {{places}}.",
+      "nearFlood": "El río está cerca del nivel de inundación en {{places}}."
     },
     "legend": {
       "title": "Cómo leer el diagrama",
@@ -169,7 +171,22 @@
       "usgsLink": "Declaración del USGS sobre datos provisionales",
       "storage": "El almacenamiento de los embalses proviene del California Data Exchange Center y del condado de San Luis Obispo. El almacenamiento de los lagos Nacimiento y San Antonio se reporta con uno o dos días de retraso.",
       "planned": "Los desembalses previstos son promedios mensuales del calendario preliminar de la Agencia de Recursos Hídricos del Condado de Monterey, con fecha del {{date}}. La agencia ajusta los desembalses día a día.",
-      "scheduleLink": "Calendario de desembalses"
+      "scheduleLink": "Calendario de desembalses",
+      "flood": "Los niveles de inundación y los pronósticos provienen del National Water Prediction Service de NOAA. NOAA no ha fijado un nivel de inundación para todos los medidores, y su nivel del río puede diferir de la lectura del USGS.",
+      "floodLink": "National Water Prediction Service de NOAA"
+    },
+    "flood": {
+      "level": "Nivel del río: {{stage}} pies, {{difference}} pies por debajo del nivel de inundación.",
+      "levelAbove": "Nivel del río: {{stage}} pies, {{difference}} pies por encima del nivel de inundación.",
+      "stageOnly": "El nivel de inundación es de {{stage}} pies.",
+      "forecast": "NOAA pronostica un máximo de {{stage}} pies el {{time}}: {{category}}.",
+      "noaaLink": "Pronóstico de inundaciones de NOAA",
+      "category": {
+        "action": "Cerca del nivel de inundación",
+        "minor": "Inundación menor",
+        "moderate": "Inundación moderada",
+        "major": "Inundación mayor"
+      }
     }
   },
   "noReading": "Sin lectura actual",

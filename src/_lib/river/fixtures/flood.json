@@ -184,5 +184,71 @@
       "days": 9,
       "through": "2026-02-09"
     }
+  },
+  "flood": {
+    "paso": {
+      "stages": {
+        "action": 23,
+        "minor": 29,
+        "moderate": 33,
+        "major": 37
+      },
+      "observed": {
+        "stage": 30.1,
+        "observedAt": "2026-02-10T17:30:00.000Z"
+      },
+      "forecast": {
+        "stage": 30.4,
+        "validAt": "2026-02-10T21:00:00.000Z"
+      }
+    },
+    "bradley": {
+      "stages": {
+        "action": 12,
+        "minor": 14,
+        "moderate": 20,
+        "major": 22
+      },
+      "observed": {
+        "stage": 20.6,
+        "observedAt": "2026-02-10T17:30:00.000Z"
+      },
+      "forecast": {
+        "stage": 21.1,
+        "validAt": "2026-02-11T00:00:00.000Z"
+      }
+    },
+    "soledad": {
+      "stages": {
+        "action": 16,
+        "minor": 18,
+        "moderate": null,
+        "major": null
+      },
+      "observed": {
+        "stage": 18.9,
+        "observedAt": "2026-02-10T17:30:00.000Z"
+      },
+      "forecast": {
+        "stage": 19.1,
+        "validAt": "2026-02-12T18:00:00.000Z"
+      }
+    },
+    "spreckels": {
+      "stages": {
+        "action": 20,
+        "minor": 23,
+        "moderate": 26,
+        "major": 28
+      },
+      "observed": {
+        "stage": 21.2,
+        "observedAt": "2026-02-10T17:30:00.000Z"
+      },
+      "forecast": {
+        "stage": 24.5,
+        "validAt": "2026-02-12T00:00:00.000Z"
+      }
+    }
   }
 }
