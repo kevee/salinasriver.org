@@ -139,7 +139,7 @@
       "noStorage": "Sin lectura actual de almacenamiento."
     },
     "release": {
-      "planned": "La agencia prevé un promedio de {{flow}} pcs en {{month}}. Los planes pueden cambiar.",
+      "planned": "La agencia prevé un promedio de {{flow}} pcs en {{month}}.",
       "monthToDate": "En lo que va del mes, el desembalse ha promediado {{flow}} pcs.",
       "notGauged": "Ningún medidor público mide este desembalse.",
       "noPlan": "No se ha publicado un calendario de desembalses para este año.",
