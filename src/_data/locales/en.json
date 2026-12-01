@@ -126,7 +126,6 @@
     "diagramHeading": "Upstream to downstream",
     "diagramLabel": "The Salinas River system in river order, from Santa Margarita Lake to Monterey Bay",
     "tributary": "Tributary",
-    "dry": "Dry",
     "noReading": "No current reading",
     "noReadingSince": "No reading since {{time}}",
     "measured": "Measured",
@@ -149,9 +148,9 @@
     "summary": {
       "release": "Nacimiento Dam is releasing {{flow}} cfs.",
       "allFlowing": "Water is flowing at every gauge on the Salinas River.",
-      "allDry": "The Salinas River is dry at every gauge.",
+      "allDry": "There is no flow at any gauge on the Salinas River.",
       "flowing": "Water is flowing at {{places}}.",
-      "dry": "The river is dry at {{places}}.",
+      "dry": "There is no flow at {{places}}.",
       "noReading": "There is no current reading at {{places}}.",
       "flooding": "The river is above flood stage at {{places}}.",
       "nearFlood": "The river is near flood stage at {{places}}."
@@ -159,10 +158,9 @@
     "legend": {
       "title": "How to read the diagram",
       "width": "A wider line means more water is flowing.",
-      "dry": "A dashed line is a dry riverbed.",
+      "dry": "Dashed line means no flow, which could be a dry riverbed or closer to the lagoon, standing water.",
       "unknown": "A dotted line has no current measurement.",
-      "tank": "Each tank is filled to the reservoir's share of its capacity. Tick marks show the minimum pool and, at Lake Nacimiento, the spillway.",
-      "notAMap": "The diagram is not a map. Stations are in river order, not spaced by distance."
+      "tank": "Every reservoir is represented as a tank. Tick marks show the minimum pool and, at Lake Nacimiento, the spillway."
     },
     "about": {
       "title": "About this data",

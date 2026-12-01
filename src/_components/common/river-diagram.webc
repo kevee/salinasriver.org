@@ -36,11 +36,6 @@
         <strong class="rf-value" @text="formatFlow(row.flow)"></strong>
         <cfs></cfs>
         <span
-          class="rf-badge"
-          webc:if="row.status === 'dry'"
-          @text="t('riverFlow.dry')"
-        ></span>
-        <span
           webc:if="row.flood && row.flood.category !== 'none'"
           :class="'rf-badge rf-badge--' + (row.flood.category === 'action' ? 'near' : 'flood')"
           @text="t('riverFlow.flood.category.' + row.flood.category)"

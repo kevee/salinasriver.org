@@ -39,7 +39,6 @@
         <span @text="t('riverFlow.legend.tank')"></span>
       </li>
     </ul>
-    <p @text="t('riverFlow.legend.notAMap')"></p>
   </section>
 
   <section class="river-flow-about">

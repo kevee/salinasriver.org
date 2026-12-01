@@ -126,7 +126,6 @@
     "diagramHeading": "De río arriba a río abajo",
     "diagramLabel": "El sistema del río Salinas en orden río abajo, desde el lago Santa Margarita hasta la bahía de Monterey",
     "tributary": "Afluente",
-    "dry": "Seco",
     "noReading": "Sin lectura actual",
     "noReadingSince": "Sin lectura desde el {{time}}",
     "measured": "Medido el",
@@ -149,9 +148,9 @@
     "summary": {
       "release": "La presa de Nacimiento está desembalsando {{flow}} pcs.",
       "allFlowing": "El agua fluye en todos los medidores del río Salinas.",
-      "allDry": "El río Salinas está seco en todos los medidores.",
+      "allDry": "No hay flujo en ningún medidor del río Salinas.",
       "flowing": "El agua fluye en {{places}}.",
-      "dry": "El río está seco en {{places}}.",
+      "dry": "No hay flujo en {{places}}.",
       "noReading": "No hay lectura actual en {{places}}.",
       "flooding": "El río está por encima del nivel de inundación en {{places}}.",
       "nearFlood": "El río está cerca del nivel de inundación en {{places}}."
@@ -159,10 +158,9 @@
     "legend": {
       "title": "Cómo leer el diagrama",
       "width": "Una línea más ancha significa que fluye más agua.",
-      "dry": "Una línea discontinua es un cauce seco.",
+      "dry": "Una línea discontinua significa que no hay flujo, lo que puede ser un cauce seco o, más cerca de la laguna, agua estancada.",
       "unknown": "Una línea de puntos no tiene medición actual.",
-      "tank": "Cada tanque se llena según la proporción de la capacidad del embalse. Las marcas indican el nivel mínimo y, en el lago Nacimiento, el aliviadero.",
-      "notAMap": "El diagrama no es un mapa. Las estaciones están en orden a lo largo del río, no separadas según la distancia."
+      "tank": "Cada embalse se representa como un tanque. Las marcas indican el nivel mínimo y, en el lago Nacimiento, el aliviadero."
     },
     "about": {
       "title": "Acerca de estos datos",
