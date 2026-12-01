@@ -174,8 +174,8 @@ test('summer: releases are compared with the plan for the month', () => {
   assert.equal(sanAntonio.release?.planned, 252)
   assert.equal(sanAntonio.status, 'unknown')
   assert.match(flow.summary.en, /Nacimiento Dam is releasing 318 cfs/)
-  assert.match(flow.summary.en, /dry at Santa Margarita and Paso Robles/)
-  assert.match(flow.summary.es, /seco en Santa Margarita y Paso Robles/)
+  assert.match(flow.summary.en, /no flow at Santa Margarita and Paso Robles/)
+  assert.match(flow.summary.es, /No hay flujo en Santa Margarita y Paso Robles/)
 })
 
 test('dry: the summary names where the river stops', () => {
@@ -184,7 +184,7 @@ test('dry: the summary names where the river stops', () => {
   assert.match(flow.summary.en, /Water is flowing at Bradley and King City\./)
   assert.match(
     flow.summary.en,
-    /dry at Santa Margarita, Paso Robles, Soledad, Chualar, and Spreckels\./,
+    /no flow at Santa Margarita, Paso Robles, Soledad, Chualar, and Spreckels\./,
   )
 })
 
