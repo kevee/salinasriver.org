@@ -12,7 +12,7 @@
       ></span>
       <span
         webc:if="row.node !== 'tank'"
-        :class="'rf-node rf-node--' + row.node + ' rf-node--' + (row.status || 'none')"
+        :class="'rf-node rf-node--' + row.node + ' rf-node--' + (row.status || 'none') + (row.flood && row.flood.category !== 'none' ? ' rf-node--alert' : '')"
       ></span>
     </div>
 
@@ -40,6 +40,11 @@
           webc:if="row.status === 'dry'"
           @text="t('riverFlow.dry')"
         ></span>
+        <span
+          webc:if="row.flood && row.flood.category !== 'none'"
+          :class="'rf-badge rf-badge--' + (row.flood.category === 'action' ? 'near' : 'flood')"
+          @text="t('riverFlow.flood.category.' + row.flood.category)"
+        ></span>
       </p>
       <p
         class="rf-reading rf-reading--none"
@@ -50,6 +55,28 @@
         class="rf-reading rf-reading--none"
         webc:if="row.status === 'unknown' && row.usgsUrl && row.lastSeen"
         @text="t('riverFlow.noReadingSince', { time: formatShortDateTime(row.lastSeen) })"
+      ></p>
+
+      <!-- How the river compares with NOAA's flood stage -->
+      <p
+        class="rf-detail"
+        webc:if="row.flood && row.flood.stage !== null && row.flood.feetBelow >= 0"
+        @text="t('riverFlow.flood.level', { stage: formatDecimal(row.flood.stage), difference: formatDecimal(row.flood.feetBelow) })"
+      ></p>
+      <p
+        class="rf-detail rf-detail--flood"
+        webc:if="row.flood && row.flood.stage !== null && row.flood.feetBelow < 0"
+        @text="t('riverFlow.flood.levelAbove', { stage: formatDecimal(row.flood.stage), difference: formatDecimal(-row.flood.feetBelow) })"
+      ></p>
+      <p
+        class="rf-detail"
+        webc:if="row.flood && row.flood.stage === null"
+        @text="t('riverFlow.flood.stageOnly', { stage: formatDecimal(row.flood.floodStage) })"
+      ></p>
+      <p
+        class="rf-detail rf-detail--forecast"
+        webc:if="row.flood && row.flood.forecast && row.flood.forecast.category !== 'none'"
+        @text="t('riverFlow.flood.forecast', { stage: formatDecimal(row.flood.forecast.stage), time: formatShortDateTime(row.flood.forecast.validAt), category: t('riverFlow.flood.category.' + row.flood.forecast.category) })"
       ></p>
 
       <!-- A reservoir -->
@@ -116,6 +143,13 @@
           :aria-label="t('riverFlow.usgsGauge') + ': ' + row.translate[page.lang].name"
           @text="t('riverFlow.usgsGauge')"
         ></a>
+        <a
+          webc:if="row.flood"
+          class="external-link"
+          :href="row.flood.url"
+          :aria-label="t('riverFlow.flood.noaaLink') + ': ' + row.translate[page.lang].name"
+          @text="t('riverFlow.flood.noaaLink')"
+        ></a>
       </p>
       <p class="rf-meta" webc:if="row.reservoir && row.reservoir.storageObservedAt">
         <span
@@ -159,8 +193,9 @@
     --rf-ink: #1f2933;
   }
   .rf {
-    --rf-main-x: 26px;
-    --rf-tributary-x: 68px;
+    /* Keep these in step with MAIN_X, TRIBUTARY_X and GRAPH_WIDTH in layout.ts */
+    --rf-main-x: 32px;
+    --rf-tributary-x: 78px;
     --rf-node-y: 24px;
     /* The site's body font, with a sans-serif fallback if it fails to load */
     font-family: 'Open Sans', sans-serif;
@@ -176,7 +211,7 @@
   .rf-graph {
     position: relative;
     flex: none;
-    width: 92px;
+    width: 110px;
   }
   .rf-lines svg {
     position: absolute;
@@ -251,9 +286,12 @@
     border: 3px solid #fff;
     box-shadow: 0 0 0 3px var(--rf-water);
   }
+  /* The tank is taller than a station dot, so it hangs from the top of the row */
   .rf-node--tank {
     display: block;
     line-height: 0;
+    top: 2px;
+    transform: translateX(-50%);
   }
   .rf-tank-body {
     fill: #fff;
@@ -264,11 +302,11 @@
   .rf-tank-outline {
     fill: none;
     stroke: var(--rf-ink);
-    stroke-width: 2.5;
+    stroke-width: 2;
   }
   .rf-tank-mark {
     stroke: var(--rf-ink);
-    stroke-width: 2;
+    stroke-width: 1.5;
   }
   .rf-tank-unknown .rf-tank-outline {
     stroke: var(--rf-unknown);
@@ -312,11 +350,15 @@
   .rf-detail {
     font-size: 0.95rem;
   }
+  /* The number, its unit and any status badge, wrapping cleanly on a phone */
+  .rf .rf-reading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.4rem;
+  }
   .rf-value {
     font-size: 1.25rem;
-  }
-  .rf-amount {
-    margin-left: 0.4rem;
   }
   .rf-reading--none {
     font-size: 0.95rem;
@@ -328,7 +370,6 @@
   }
   .rf-badge {
     display: inline-block;
-    margin-left: 0.5rem;
     padding: 0.1rem 0.5rem;
     border: 2px dashed var(--rf-dry);
     border-radius: 3px;
@@ -342,6 +383,28 @@
     flex-wrap: wrap;
     gap: 0 0.75rem;
     margin-top: 0.15rem;
+  }
+  /* Flood status. The words carry the meaning; the color only draws the eye. */
+  .rf-badge--near {
+    border: 2px solid var(--callout-dark);
+    background: var(--callout-light);
+    color: var(--callout-dark);
+  }
+  .rf-badge--flood {
+    border: 2px solid var(--danger-link);
+    background: var(--danger-light);
+    color: var(--danger-link);
+  }
+  .rf-detail--flood {
+    font-weight: 700;
+    color: var(--danger-link);
+  }
+  .rf-detail--forecast {
+    color: var(--danger-link);
+  }
+  .rf-node--alert {
+    border-color: var(--danger-link);
+    box-shadow: 0 0 0 3px var(--danger-light);
   }
   .rf-meta .external-link::after {
     margin-left: 0.25rem;

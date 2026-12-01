@@ -117,5 +117,49 @@
       "dateOnly": true
     }
   },
-  "monthToDate": {}
+  "monthToDate": {},
+  "flood": {
+    "paso": {
+      "stages": {
+        "action": 23,
+        "minor": 29,
+        "moderate": 33,
+        "major": 37
+      },
+      "observed": null,
+      "forecast": null
+    },
+    "bradley": {
+      "stages": {
+        "action": 12,
+        "minor": 14,
+        "moderate": 20,
+        "major": 22
+      },
+      "observed": {
+        "stage": 2.51,
+        "observedAt": "2026-11-28T19:30:00.000Z"
+      },
+      "forecast": {
+        "stage": 2.71,
+        "validAt": "2026-11-30T20:00:00.000Z"
+      }
+    },
+    "spreckels": {
+      "stages": {
+        "action": 20,
+        "minor": 23,
+        "moderate": 26,
+        "major": 28
+      },
+      "observed": {
+        "stage": 1.97,
+        "observedAt": "2026-11-28T19:30:00.000Z"
+      },
+      "forecast": {
+        "stage": 2.17,
+        "validAt": "2026-11-30T20:00:00.000Z"
+      }
+    }
+  }
 }

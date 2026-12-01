@@ -1,5 +1,8 @@
 import i18next from 'i18next'
 import { monitoringLocationUrl } from '../data/usgs.js'
+import gauges from '../data/gauges.js'
+import { floodCategory } from './flood.js'
+import type { FloodCategory } from './flood.js'
 import { formatFlow, formatList } from './format.js'
 import { layoutRows, renderRow, renderTank } from './layout.js'
 import type { Flow } from './layout.js'
@@ -55,6 +58,22 @@ type ReleaseView = {
   monthToDateDays: number
 }
 
+type FloodView = {
+  /** The stage NOAA last observed, in feet. Null with no current reading. */
+  stage: number | null
+  observedAt: string | null
+  /** The category the river is in now. */
+  category: FloodCategory
+  /** NOAA's flood stage for this gauge, in feet. */
+  floodStage: number
+  /** Feet below flood stage. Negative when the river is above it. */
+  feetBelow: number | null
+  /** The highest forecast stage, when NOAA has a current forecast. */
+  forecast: { stage: number; validAt: string; category: FloodCategory } | null
+  /** NOAA's page for this gauge. */
+  url: string
+}
+
 type RowView = {
   id: string
   kind: Station['kind']
@@ -73,6 +92,8 @@ type RowView = {
   lastSeen: string | null
   reservoir: ReservoirView | null
   release: ReleaseView | null
+  /** Null for stations NOAA has no flood stage for. */
+  flood: FloodView | null
   /** SVG markup for the row's piece of river. */
   graph: string
   /** SVG markup for the reservoir tank. */
@@ -168,6 +189,39 @@ const buildRow = (
     }
   }
 
+  let flood: FloodView | null = null
+  const floodReading = readings.flood?.[station.id]
+  const gauge = gauges.find((g) => g.name === station.gauge)
+  if (floodReading && floodReading.stages.minor !== null && gauge) {
+    const observed =
+      floodReading.observed &&
+      !isStale(floodReading.observed.observedAt, generatedAt)
+        ? floodReading.observed
+        : null
+    // A forecast peak that has already passed says nothing about what is next
+    const forecast =
+      floodReading.forecast &&
+      new Date(floodReading.forecast.validAt) > new Date(generatedAt)
+        ? floodReading.forecast
+        : null
+    flood = {
+      stage: observed ? observed.stage : null,
+      observedAt: observed ? observed.observedAt : null,
+      category: observed
+        ? floodCategory(observed.stage, floodReading.stages)
+        : 'none',
+      floodStage: floodReading.stages.minor,
+      feetBelow: observed ? floodReading.stages.minor - observed.stage : null,
+      forecast: forecast
+        ? {
+            ...forecast,
+            category: floodCategory(forecast.stage, floodReading.stages),
+          }
+        : null,
+      url: gauge.floodUrl,
+    }
+  }
+
   return {
     id: station.id,
     kind: station.kind,
@@ -194,6 +248,7 @@ const buildRow = (
     lastSeen: flowReading && !flowIsCurrent ? flowReading.observedAt : null,
     reservoir,
     release,
+    flood,
     tank,
   }
 }
@@ -242,6 +297,20 @@ const buildSummary = (rows: Omit<RowView, 'graph'>[], locale: string) => {
     sentences.push(t('noReading', { places: names(unknown) }))
   }
 
+  // Flooding leads the summary: it is the thing a reader most needs to know
+  const flooding = rows.filter(
+    (row) => row.flood && !['none', 'action'].includes(row.flood.category),
+  )
+  const nearFlood = rows.filter((row) => row.flood?.category === 'action')
+  const warnings: string[] = []
+  if (flooding.length) {
+    warnings.push(t('flooding', { places: names(flooding) }))
+  }
+  if (nearFlood.length) {
+    warnings.push(t('nearFlood', { places: names(nearFlood) }))
+  }
+  sentences.unshift(...warnings)
+
   return sentences.join(' ')
 }
 
@@ -273,4 +342,11 @@ const buildRiverFlow = (
 
 export { buildRiverFlow, STALE_HOURS }
 
-export type { RiverFlow, RowView, ReservoirView, ReleaseView, ReleaseSchedule }
+export type {
+  RiverFlow,
+  RowView,
+  ReservoirView,
+  ReleaseView,
+  FloodView,
+  ReleaseSchedule,
+}

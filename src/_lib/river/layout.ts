@@ -45,9 +45,11 @@ type RowLayout = {
   joins: boolean
 }
 
-const GRAPH_WIDTH = 92
-const MAIN_X = 26
-const TRIBUTARY_X = 68
+const GRAPH_WIDTH = 110
+const MAIN_X = 32
+const TRIBUTARY_X = 78
+/** Drawn size of a reservoir tank, in pixels. */
+const TANK_SIZE = 60
 /** Height of the fixed head drawing. The node sits at its bottom edge. */
 const HEAD_HEIGHT = 24
 /** The tail is drawn in a 100-unit tall box and stretched to the row. */
@@ -266,6 +268,7 @@ const renderRow = (layout: RowLayout): string => {
  * marks at the levels that matter to the people who run it.
  */
 const renderTank = (percent: number | null, marks: number[] = []): string => {
+  // Drawn in a 40-unit box and scaled up to TANK_SIZE
   const size = 40
   const inset = 5
   const inner = size - inset * 2
@@ -280,7 +283,7 @@ const renderTank = (percent: number | null, marks: number[] = []): string => {
     })
     .join('')
   return (
-    `<svg class="rf-tank${percent === null ? ' rf-tank-unknown' : ''}" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true" focusable="false">` +
+    `<svg class="rf-tank${percent === null ? ' rf-tank-unknown' : ''}" viewBox="0 0 ${size} ${size}" width="${TANK_SIZE}" height="${TANK_SIZE}" aria-hidden="true" focusable="false">` +
     `<rect class="rf-tank-body" x="${inset}" y="${inset}" width="${inner}" height="${inner}" rx="3"/>` +
     `<rect class="rf-tank-water" x="${inset}" y="${round(inset + inner - water)}" width="${inner}" height="${water}"/>` +
     `<rect class="rf-tank-outline" x="${inset}" y="${inset}" width="${inner}" height="${inner}" rx="3"/>` +
@@ -299,6 +302,7 @@ export {
   GRAPH_WIDTH,
   MAIN_X,
   TRIBUTARY_X,
+  TANK_SIZE,
   HEAD_HEIGHT,
   MIN_WIDTH,
   MAX_WIDTH,

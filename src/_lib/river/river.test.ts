@@ -15,6 +15,7 @@ import {
 } from './layout'
 import type { LayoutRow } from './layout'
 import { formatFlow } from './format'
+import { floodCategory } from './flood'
 import { buildRiverFlow } from './view'
 import type { Readings } from './readings'
 import { stations } from './system'
@@ -216,4 +217,73 @@ test('outage: missing and stale readings show as unknown, never as zero', () => 
 test('a schedule for another year is not shown as this year’s plan', () => {
   const flow = buildRiverFlow(fixture('summer'), { ...schedule, year: 2025 })
   assert.equal(row(flow, 'nacimientoRelease').release?.planned, null)
+})
+
+test('a stage is placed in the highest flood category it has reached', () => {
+  const bradley = { action: 12, minor: 14, moderate: 20, major: 22 }
+  assert.equal(floodCategory(2.5, bradley), 'none')
+  assert.equal(floodCategory(12, bradley), 'action')
+  assert.equal(floodCategory(13.9, bradley), 'action')
+  assert.equal(floodCategory(14, bradley), 'minor')
+  assert.equal(floodCategory(20.6, bradley), 'moderate')
+  assert.equal(floodCategory(25, bradley), 'major')
+  // Soledad has no moderate or major stage, so it tops out at minor
+  const soledad = { action: 16, minor: 18, moderate: null, major: null }
+  assert.equal(floodCategory(30, soledad), 'minor')
+})
+
+test('flood: gauges report their category and the summary leads with it', () => {
+  const flow = buildRiverFlow(fixture('flood'), schedule)
+  assert.equal(row(flow, 'bradley').flood?.category, 'moderate')
+  assert.equal(row(flow, 'paso').flood?.category, 'minor')
+  assert.equal(row(flow, 'soledad').flood?.category, 'minor')
+  // Bradley is 20.6 ft against a 14 ft flood stage
+  assert.ok(Math.abs(row(flow, 'bradley').flood!.feetBelow! + 6.6) < 0.001)
+  // Spreckels is not flooding yet, but is forecast to
+  const spreckels = row(flow, 'spreckels').flood!
+  assert.equal(spreckels.category, 'action')
+  assert.equal(spreckels.forecast?.category, 'minor')
+  assert.match(
+    flow.summary.en,
+    /^The river is above flood stage at Paso Robles, Bradley, and Soledad\. The river is near flood stage at Spreckels\./,
+  )
+  assert.match(flow.summary.es, /^El río está por encima del nivel de inundación/)
+})
+
+test('gauges without a NOAA flood stage show no flood status', () => {
+  const flow = buildRiverFlow(fixture('flood'), schedule)
+  assert.equal(row(flow, 'kingCity').flood, null)
+  assert.equal(row(flow, 'chualar').flood, null)
+  // Tributaries and lakes never carry one
+  assert.equal(row(flow, 'nacimientoRelease').flood, null)
+})
+
+test('normal flows are not described as flooding', () => {
+  const flow = buildRiverFlow(fixture('summer'), schedule)
+  const bradley = row(flow, 'bradley').flood!
+  assert.equal(bradley.category, 'none')
+  assert.ok(bradley.feetBelow! > 0)
+  assert.doesNotMatch(flow.summary.en, /flood/)
+})
+
+test('outage: a gauge with no NOAA observation still shows its flood stage', () => {
+  const flow = buildRiverFlow(fixture('outage'), schedule)
+  const paso = row(flow, 'paso').flood!
+  assert.equal(paso.stage, null)
+  assert.equal(paso.category, 'none')
+  assert.equal(paso.floodStage, 29)
+  // Soledad had no NOAA reading at all
+  assert.equal(row(flow, 'soledad').flood, null)
+})
+
+test('a forecast peak that has already passed is dropped', () => {
+  const readings = fixture('flood')
+  readings.flood!.spreckels.forecast = {
+    stage: 24.5,
+    validAt: new Date(
+      new Date(readings.generatedAt).getTime() - 60 * 60 * 1000,
+    ).toISOString(),
+  }
+  const flow = buildRiverFlow(readings, schedule)
+  assert.equal(row(flow, 'spreckels').flood?.forecast, null)
 })

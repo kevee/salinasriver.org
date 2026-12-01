@@ -53,6 +53,14 @@
         @text="t('riverFlow.about.usgsLink')"
       ></a>
     </p>
+    <p>
+      <span webc:nokeep @text="t('riverFlow.about.flood')"></span>
+      <a
+        class="external-link"
+        href="https://water.noaa.gov/"
+        @text="t('riverFlow.about.floodLink')"
+      ></a>
+    </p>
     <p @text="t('riverFlow.about.storage')"></p>
     <p>
       <span
