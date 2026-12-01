@@ -139,7 +139,7 @@
       "noStorage": "No current storage reading."
     },
     "release": {
-      "planned": "The agency plans to average {{flow}} cfs in {{month}}. Plans can change.",
+      "planned": "The agency plans to average {{flow}} cfs in {{month}}.",
       "monthToDate": "So far this month the release has averaged {{flow}} cfs.",
       "notGauged": "No public gauge measures this release.",
       "noPlan": "No release schedule has been published for this year.",
