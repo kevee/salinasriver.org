@@ -17,6 +17,7 @@ import type { LayoutRow } from './layout'
 import { formatFlow } from './format'
 import { floodCategory } from './flood'
 import { buildRiverFlow } from './view'
+import { cdecDate } from './readings'
 import type { Readings } from './readings'
 import { stations } from './system'
 
@@ -286,4 +287,13 @@ test('a forecast peak that has already passed is dropped', () => {
   }
   const flow = buildRiverFlow(readings, schedule)
   assert.equal(row(flow, 'spreckels').flood?.forecast, null)
+})
+
+test('CDEC dates without leading zeros become sortable dates', () => {
+  assert.equal(cdecDate('2026-12-1 00:00'), '2026-12-01')
+  assert.equal(cdecDate('2026-3-9 '), '2026-03-09')
+  assert.equal(cdecDate('2026-11-28 00:00'), '2026-11-28')
+  assert.equal(cdecDate('---'), null)
+  // The 10th sorts after the 9th, which the raw strings do not
+  assert.ok(cdecDate('2026-12-10')! > cdecDate('2026-12-9')!)
 })
