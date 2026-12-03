@@ -533,3 +533,24 @@ test('CDEC dates without leading zeros become sortable dates', () => {
   // The 10th sorts after the 9th, which the raw strings do not
   assert.ok(cdecDate('2026-12-10')! > cdecDate('2026-12-9')!)
 })
+
+test('hiding the access points leaves the river as it was drawn without them', () => {
+  for (const name of ['summer', 'dry', 'flood', 'outage']) {
+    const plain = buildRiverFlow(fixture(name), schedule)
+    const flow = buildRiverFlow(fixture(name), schedule, accessPoints)
+    for (const station of plain.rows) {
+      const withAccess = row(flow, station.id)
+      assert.equal(
+        withAccess.graphWithoutAccess ?? withAccess.graph,
+        station.graph,
+        `${name}: ${station.id}`,
+      )
+      // With no access points there is nothing to switch between
+      assert.equal(station.graphWithoutAccess, null)
+    }
+  }
+  // King City tapers toward Soledad through two access points
+  const summer = buildRiverFlow(fixture('summer'), schedule, accessPoints)
+  assert.ok(row(summer, 'kingCity').graphWithoutAccess)
+  assert.equal(row(summer, 'access-elm-ave').graphWithoutAccess, null)
+})

@@ -126,6 +126,7 @@
     "diagramHeading": "De río arriba a río abajo",
     "diagramLabel": "El sistema del río Salinas en orden río abajo, desde el lago Santa Margarita hasta la bahía de Monterey",
     "tributary": "Afluente",
+    "showAccessPoints": "Mostrar puntos de acceso",
     "noReading": "Sin lectura actual",
     "noReadingSince": "Sin lectura desde el {{time}}",
     "measured": "Medido el",

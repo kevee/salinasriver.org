@@ -14,7 +14,7 @@ import {
   renderTank,
   PASS_HEAD_HEIGHT,
 } from './layout.js'
-import type { Flow } from './layout.js'
+import type { Flow, LayoutRow } from './layout.js'
 import { localDate } from './readings.js'
 import type { Readings } from './readings.js'
 import { reservoirs } from './reservoirs.js'
@@ -117,6 +117,12 @@ type RowView = {
   access: AccessView | null
   /** SVG markup for the row's piece of river. */
   graph: string
+  /**
+   * The same piece of river with the access points hidden. Set only on the
+   * stations that draw differently then: with fewer rows between two gauges,
+   * each row takes a bigger share of the taper.
+   */
+  graphWithoutAccess: string | null
   /** SVG markup for the reservoir tank. */
   tank: string | null
 }
@@ -139,11 +145,14 @@ const isStale = (observedAt: string, generatedAt: string) =>
 const measuresFlow = (station: Station) =>
   station.kind === 'gauge' || station.kind === 'release'
 
+/** A row before its drawing is added. */
+type StationRow = Omit<RowView, 'graph' | 'graphWithoutAccess'>
+
 const buildRow = (
   station: Station,
   readings: Readings,
   schedule: ReleaseSchedule,
-): Omit<RowView, 'graph'> => {
+): StationRow => {
   const reading = readings.stations[station.id] || {}
   const generatedAt = readings.generatedAt
 
@@ -281,8 +290,8 @@ const buildRow = (
  */
 const buildAccessRow = (
   point: AccessPoint,
-  stationRows: Omit<RowView, 'graph'>[],
-): Omit<RowView, 'graph'> => {
+  stationRows: StationRow[],
+): StationRow => {
   const station = stations.find((s) => s.gauge === point.gauge)
   const gaugeRow = stationRows.find((row) => row.id === station?.id)
   return {
@@ -317,14 +326,14 @@ const buildAccessRow = (
  * what the gauges measured, so it stays true on a river that can be dry in
  * the middle and wet at both ends.
  */
-const buildSummary = (rows: Omit<RowView, 'graph'>[], locale: string) => {
+const buildSummary = (rows: StationRow[], locale: string) => {
   const t = (key: string, values: Record<string, string> = {}) =>
     i18next.t(`riverFlow.summary.${key}`, {
       lng: locale,
       interpolation: { escapeValue: false },
       ...values,
     })
-  const names = (list: Omit<RowView, 'graph'>[]) =>
+  const names = (list: StationRow[]) =>
     formatList(
       list.map((row) => row.translate[locale as 'en' | 'es'].name),
       locale,
@@ -389,28 +398,39 @@ const buildRiverFlow = (
       : stationRows[stations.indexOf(item.station)],
   )
 
+  const stationLayoutRows: LayoutRow[] = stations.map((station, i) => ({
+    id: station.id,
+    lane: station.lane,
+    flow: (measuresFlow(station) ? stationRows[i].flow : undefined) as Flow,
+    joins: station.joins,
+  }))
   const layouts = layoutRows(
     placed.map((item, i) =>
       item.point
         ? { id: rows[i].id, lane: 'main', flow: undefined, passes: true }
-        : {
-            id: item.station.id,
-            lane: item.station.lane,
-            flow: (measuresFlow(item.station) ? rows[i].flow : undefined) as Flow,
-            joins: item.station.joins,
-          },
+        : stationLayoutRows[stations.indexOf(item.station)],
     ),
+  )
+  // The river as it is drawn when the reader hides the access points
+  const withoutAccess = layoutRows(stationLayoutRows).map((layout) =>
+    renderRow(layout),
   )
 
   return {
     generatedAt: readings.generatedAt,
-    rows: rows.map((row, i) => ({
-      ...row,
-      graph: renderRow(
+    rows: rows.map((row, i) => {
+      const station = placed[i].station
+      const graph = renderRow(
         layouts[i],
-        row.kind === 'access' ? PASS_HEAD_HEIGHT : undefined,
-      ),
-    })),
+        station ? undefined : PASS_HEAD_HEIGHT,
+      )
+      const plain = station ? withoutAccess[stations.indexOf(station)] : graph
+      return {
+        ...row,
+        graph,
+        graphWithoutAccess: plain === graph ? null : plain,
+      }
+    }),
     summary: {
       en: buildSummary(stationRows, 'en'),
       es: buildSummary(stationRows, 'es'),

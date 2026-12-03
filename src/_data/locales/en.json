@@ -126,6 +126,7 @@
     "diagramHeading": "Upstream to downstream",
     "diagramLabel": "The Salinas River system in river order, from Santa Margarita Lake to Monterey Bay",
     "tributary": "Tributary",
+    "showAccessPoints": "Show access points",
     "noReading": "No current reading",
     "noReadingSince": "No reading since {{time}}",
     "measured": "Measured",
