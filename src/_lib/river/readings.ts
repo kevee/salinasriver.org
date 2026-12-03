@@ -57,6 +57,16 @@ type Readings = {
 
 const TIME_ZONE = 'America/Los_Angeles'
 
+/**
+ * A CDEC date as YYYY-MM-DD. CDEC writes dates without leading zeros
+ * ("2026-12-1 00:00"), which neither sort nor parse as they are.
+ */
+const cdecDate = (date: unknown): string | null => {
+  const match = String(date).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)
+  if (!match) return null
+  return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`
+}
+
 /** The local calendar date in California, as YYYY-MM-DD. */
 const localDate = (date: Date) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(date)
@@ -98,12 +108,14 @@ const fetchCdecStorage = async (now: Date) => {
     for (const [reservoir, code] of Object.entries(cdecStations)) {
       const latest = rows
         .filter((row: any) => row.stationId === code && row.value > 0)
+        .map((row: any) => ({ value: row.value, date: cdecDate(row.date) }))
+        .filter((row: any) => row.date)
         .sort((a: any, b: any) => a.date.localeCompare(b.date))
         .pop()
       if (!latest) continue
       storage[reservoir as ReservoirId] = {
         acreFeet: latest.value,
-        observedAt: String(latest.date).slice(0, 10),
+        observedAt: latest.date,
         dateOnly: true,
       }
     }
@@ -261,6 +273,6 @@ const fetchReadings = async (): Promise<Readings> => {
   }
 }
 
-export { fetchReadings, localDate, TIME_ZONE }
+export { fetchReadings, localDate, cdecDate, TIME_ZONE }
 
 export type { Readings, StationReading, StorageReading, MonthToDate }

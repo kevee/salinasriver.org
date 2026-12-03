@@ -1,11 +1,20 @@
 import i18next from 'i18next'
 import { monitoringLocationUrl } from '../data/usgs.js'
 import gauges from '../data/gauges.js'
+import { flowStatus } from '../data/flow-status.js'
+import type { FlowStatus } from '../data/flow-status.js'
+import { placeAccessPoints } from './access.js'
+import type { AccessPoint } from './access.js'
 import { floodCategory } from './flood.js'
 import type { FloodCategory } from './flood.js'
 import { formatFlow, formatList } from './format.js'
-import { layoutRows, renderRow, renderTank } from './layout.js'
-import type { Flow } from './layout.js'
+import {
+  layoutRows,
+  renderRow,
+  renderTank,
+  PASS_HEAD_HEIGHT,
+} from './layout.js'
+import type { Flow, LayoutRow } from './layout.js'
 import { localDate } from './readings.js'
 import type { Readings } from './readings.js'
 import { reservoirs } from './reservoirs.js'
@@ -14,7 +23,8 @@ import type { Station } from './system.js'
 
 /**
  * Turns the river model and today's readings into what the page renders:
- * one row per station, with its drawing, its numbers and its status.
+ * one row per station or access point, with its drawing, its numbers and
+ * its status.
  */
 
 type ReleaseSchedule = {
@@ -74,12 +84,21 @@ type FloodView = {
   url: string
 }
 
+type AccessView = {
+  /**
+   * How the flow at the access point's gauge compares with the range
+   * recommended for it. Null when the gauge has no current reading.
+   */
+  status: FlowStatus | null
+}
+
 type RowView = {
   id: string
-  kind: Station['kind']
+  kind: Station['kind'] | 'access'
   lane: Station['lane']
-  node: 'dot' | 'tank' | 'marker' | 'mouth'
+  node: 'dot' | 'tank' | 'marker' | 'mouth' | 'access'
   translate: Station['translate']
+  /** Site path of the row's page, without the language. */
   link: string | null
   usgsUrl: string | null
   /** Null for stations that do not measure flow. */
@@ -94,8 +113,16 @@ type RowView = {
   release: ReleaseView | null
   /** Null for stations NOAA has no flood stage for. */
   flood: FloodView | null
+  /** Set on access point rows only. */
+  access: AccessView | null
   /** SVG markup for the row's piece of river. */
   graph: string
+  /**
+   * The same piece of river with the access points hidden. Set only on the
+   * stations that draw differently then: with fewer rows between two gauges,
+   * each row takes a bigger share of the taper.
+   */
+  graphWithoutAccess: string | null
   /** SVG markup for the reservoir tank. */
   tank: string | null
 }
@@ -118,11 +145,14 @@ const isStale = (observedAt: string, generatedAt: string) =>
 const measuresFlow = (station: Station) =>
   station.kind === 'gauge' || station.kind === 'release'
 
+/** A row before its drawing is added. */
+type StationRow = Omit<RowView, 'graph' | 'graphWithoutAccess'>
+
 const buildRow = (
   station: Station,
   readings: Readings,
   schedule: ReleaseSchedule,
-): Omit<RowView, 'graph'> => {
+): StationRow => {
   const reading = readings.stations[station.id] || {}
   const generatedAt = readings.generatedAt
 
@@ -249,7 +279,45 @@ const buildRow = (
     reservoir,
     release,
     flood,
+    access: null,
     tank,
+  }
+}
+
+/**
+ * An access point's row. It says one thing: whether the flow is good there,
+ * judged the same way as on the access point's own page.
+ */
+const buildAccessRow = (
+  point: AccessPoint,
+  stationRows: StationRow[],
+): StationRow => {
+  const station = stations.find((s) => s.gauge === point.gauge)
+  const gaugeRow = stationRows.find((row) => row.id === station?.id)
+  return {
+    id: `access-${point.slug}`,
+    kind: 'access',
+    lane: 'main',
+    node: 'access',
+    translate: {
+      en: { name: point.translate.en.title },
+      es: { name: point.translate.es.title },
+    },
+    link: `/access-points/${point.slug}/`,
+    usgsUrl: null,
+    status: null,
+    flow: null,
+    height: null,
+    observedAt: null,
+    provisional: false,
+    lastSeen: null,
+    reservoir: null,
+    release: null,
+    flood: null,
+    access: {
+      status: flowStatus(gaugeRow?.flow, point.flowLow, point.flowHigh),
+    },
+    tank: null,
   }
 }
 
@@ -258,14 +326,14 @@ const buildRow = (
  * what the gauges measured, so it stays true on a river that can be dry in
  * the middle and wet at both ends.
  */
-const buildSummary = (rows: Omit<RowView, 'graph'>[], locale: string) => {
+const buildSummary = (rows: StationRow[], locale: string) => {
   const t = (key: string, values: Record<string, string> = {}) =>
     i18next.t(`riverFlow.summary.${key}`, {
       lng: locale,
       interpolation: { escapeValue: false },
       ...values,
     })
-  const names = (list: Omit<RowView, 'graph'>[]) =>
+  const names = (list: StationRow[]) =>
     formatList(
       list.map((row) => row.translate[locale as 'en' | 'es'].name),
       locale,
@@ -317,24 +385,55 @@ const buildSummary = (rows: Omit<RowView, 'graph'>[], locale: string) => {
 const buildRiverFlow = (
   readings: Readings,
   schedule: ReleaseSchedule,
+  accessPoints: AccessPoint[] = [],
 ): RiverFlow => {
-  const rows = stations.map((station) => buildRow(station, readings, schedule))
+  const stationRows = stations.map((station) =>
+    buildRow(station, readings, schedule),
+  )
 
+  const placed = placeAccessPoints(stations, accessPoints)
+  const rows = placed.map((item) =>
+    item.point
+      ? buildAccessRow(item.point, stationRows)
+      : stationRows[stations.indexOf(item.station)],
+  )
+
+  const stationLayoutRows: LayoutRow[] = stations.map((station, i) => ({
+    id: station.id,
+    lane: station.lane,
+    flow: (measuresFlow(station) ? stationRows[i].flow : undefined) as Flow,
+    joins: station.joins,
+  }))
   const layouts = layoutRows(
-    stations.map((station, i) => ({
-      id: station.id,
-      lane: station.lane,
-      flow: (measuresFlow(station) ? rows[i].flow : undefined) as Flow,
-      joins: station.joins,
-    })),
+    placed.map((item, i) =>
+      item.point
+        ? { id: rows[i].id, lane: 'main', flow: undefined, passes: true }
+        : stationLayoutRows[stations.indexOf(item.station)],
+    ),
+  )
+  // The river as it is drawn when the reader hides the access points
+  const withoutAccess = layoutRows(stationLayoutRows).map((layout) =>
+    renderRow(layout),
   )
 
   return {
     generatedAt: readings.generatedAt,
-    rows: rows.map((row, i) => ({ ...row, graph: renderRow(layouts[i]) })),
+    rows: rows.map((row, i) => {
+      const station = placed[i].station
+      const graph = renderRow(
+        layouts[i],
+        station ? undefined : PASS_HEAD_HEIGHT,
+      )
+      const plain = station ? withoutAccess[stations.indexOf(station)] : graph
+      return {
+        ...row,
+        graph,
+        graphWithoutAccess: plain === graph ? null : plain,
+      }
+    }),
     summary: {
-      en: buildSummary(rows, 'en'),
-      es: buildSummary(rows, 'es'),
+      en: buildSummary(stationRows, 'en'),
+      es: buildSummary(stationRows, 'es'),
     },
     schedule,
   }
@@ -345,6 +444,7 @@ export { buildRiverFlow, STALE_HOURS }
 export type {
   RiverFlow,
   RowView,
+  AccessView,
   ReservoirView,
   ReleaseView,
   FloodView,

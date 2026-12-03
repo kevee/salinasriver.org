@@ -73,5 +73,6 @@
     }
   },
   "mileage": 0.08,
-  "county": "Monterey"
+  "county": "Monterey",
+  "riverMile": 7.8
 }

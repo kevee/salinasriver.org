@@ -126,6 +126,7 @@
     "diagramHeading": "Upstream to downstream",
     "diagramLabel": "The Salinas River system in river order, from Santa Margarita Lake to Monterey Bay",
     "tributary": "Tributary",
+    "showAccessPoints": "Show access points",
     "noReading": "No current reading",
     "noReadingSince": "No reading since {{time}}",
     "measured": "Measured",
@@ -160,7 +161,8 @@
       "width": "A wider line means more water is flowing.",
       "dry": "Dashed line means no flow, which could be a dry riverbed or closer to the lagoon, standing water.",
       "unknown": "A dotted line has no current measurement.",
-      "tank": "Every reservoir is represented as a tank. Tick marks show the minimum pool and, at Lake Nacimiento, the spillway."
+      "tank": "Every reservoir is represented as a tank. Tick marks show the minimum pool and, at Lake Nacimiento, the spillway.",
+      "access": "A small dot is an access point. It is green when the flow is in the range we recommend for that access point."
     },
     "about": {
       "title": "About this data",

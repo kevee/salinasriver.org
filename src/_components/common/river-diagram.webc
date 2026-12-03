@@ -1,22 +1,71 @@
+<!--
+  The switch works without JavaScript: the stylesheet hides the access point
+  rows while it is off. It has to stay a sibling of the list for that.
+-->
+<input
+  class="rf-switch"
+  id="rf-access-switch"
+  type="checkbox"
+  role="switch"
+  checked
+/>
+<label
+  class="rf-switch-label"
+  for="rf-access-switch"
+  @text="t('riverFlow.showAccessPoints')"
+></label>
+
 <ol class="rf" :aria-label="t('riverFlow.diagramLabel')">
   <li
     webc:for="row of flow.rows"
     :class="'rf-row rf-row--' + row.lane + ' rf-row--' + row.kind"
   >
     <div class="rf-graph">
-      <div class="rf-lines" @raw="row.graph"></div>
+      <div
+        :class="'rf-lines' + (row.graphWithoutAccess ? ' rf-lines--with-access' : '')"
+        @raw="row.graph"
+      ></div>
+      <div
+        class="rf-lines rf-lines--without-access"
+        webc:if="row.graphWithoutAccess"
+        @raw="row.graphWithoutAccess"
+      ></div>
       <span
         webc:if="row.node === 'tank'"
         class="rf-node rf-node--tank"
         @raw="row.tank"
       ></span>
       <span
-        webc:if="row.node !== 'tank'"
+        webc:if="row.node === 'access'"
+        :class="'rf-node rf-node--access rf-node--access-' + (row.access.status || 'unknown')"
+      ></span>
+      <span
+        webc:if="row.node !== 'tank' && row.node !== 'access'"
         :class="'rf-node rf-node--' + row.node + ' rf-node--' + (row.status || 'none') + (row.flood && row.flood.category !== 'none' ? ' rf-node--alert' : '')"
       ></span>
     </div>
 
-    <div class="rf-text">
+    <!-- An access point: its name, linked to its page, and how the flow is -->
+    <div class="rf-text" webc:if="row.access">
+      <p class="rf-access">
+        <visually-hidden>
+          <span webc:nokeep @text="t('accessPoint') + ':'"></span>
+        </visually-hidden>
+        <a :href="u(row.link)" @text="row.translate[page.lang].name"></a>
+        <span
+          webc:if="row.access.status"
+          :class="'rf-flow rf-flow--' + row.access.status"
+          @text="t('flow.' + row.access.status)"
+        ></span>
+        <span
+          webc:if="!row.access.status"
+          class="rf-flow rf-flow--unknown"
+          @text="t('riverFlow.noReading')"
+        ></span>
+      </p>
+    </div>
+
+    <div class="rf-text" webc:if="!row.access">
       <h3 class="rf-name">
         <span
           class="rf-tributary"
@@ -186,6 +235,7 @@
     --rf-dry: #7a6240;
     --rf-unknown: #6b6b6b;
     --rf-ink: #1f2933;
+    --rf-good: #3fa34d;
   }
   .rf {
     /* Keep these in step with MAIN_X, TRIBUTARY_X and GRAPH_WIDTH in layout.ts */
@@ -400,6 +450,127 @@
   .rf-node--alert {
     border-color: var(--danger-link);
     box-shadow: 0 0 0 3px var(--danger-light);
+  }
+
+  /*
+   * Access points are smaller than stations: a small dot, the name and one
+   * label. The label's words carry the meaning; the colors only draw the eye.
+   */
+  .rf-row--access {
+    /* Keep in step with PASS_HEAD_HEIGHT in layout.ts */
+    --rf-node-y: 16px;
+  }
+  .rf-node--access {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--rf-ink);
+  }
+  .rf-node--access-good {
+    background: var(--rf-good);
+  }
+  .rf-row--access .rf-text {
+    padding: 0 0 0.5rem 0.5rem;
+  }
+  .rf .rf-access {
+    font-size: 0.9rem;
+    /* Twice --rf-node-y, so the dot lines up with the name */
+    line-height: 32px;
+  }
+  .rf-flow {
+    display: inline-block;
+    margin-left: 0.25rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .rf-flow--good {
+    background: var(--good-light);
+    color: #1a5c1a;
+  }
+  .rf-flow--below,
+  .rf-flow--none {
+    background: var(--callout-light);
+    color: var(--callout-dark);
+  }
+  .rf-flow--above {
+    background: var(--danger-light);
+    color: var(--danger-link);
+  }
+  .rf-flow--unknown {
+    padding-left: 0;
+    padding-right: 0;
+    font-size: 0.8rem;
+    font-weight: 400;
+    font-style: italic;
+    color: #595959;
+  }
+  .rf-access-dot {
+    fill: var(--rf-good);
+    stroke: var(--rf-ink);
+    stroke-width: 2;
+  }
+
+  /*
+   * The switch that shows or hides the access points. A station between two
+   * gauges draws its piece of river twice, and the switch picks which one.
+   */
+  .rf-switch {
+    appearance: none;
+    position: relative;
+    width: 44px;
+    height: 24px;
+    margin: 0 0.5rem 0 0;
+    border-radius: 12px;
+    background: var(--rf-unknown);
+    vertical-align: middle;
+    cursor: pointer;
+  }
+  .rf-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .rf-switch:checked {
+    background: var(--main-blue);
+  }
+  .rf-switch:checked::after {
+    left: 23px;
+  }
+  .rf-switch:focus-visible {
+    outline: 3px solid var(--rf-ink);
+    outline-offset: 2px;
+  }
+  .rf-switch-label {
+    font-family: 'Open Sans', sans-serif;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+  .rf-lines--without-access {
+    display: none;
+  }
+  .rf-switch:not(:checked) ~ .rf .rf-row--access,
+  .rf-switch:not(:checked) ~ .rf .rf-lines--with-access {
+    display: none;
+  }
+  .rf-switch:not(:checked) ~ .rf .rf-lines--without-access {
+    display: block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rf-switch,
+    .rf-switch::after {
+      transition:
+        background 0.15s,
+        left 0.15s;
+    }
   }
   .rf-meta .external-link::after {
     margin-left: 0.25rem;

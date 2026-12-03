@@ -9,6 +9,7 @@ import {
 } from './format.js'
 import { fetchReadings } from './readings.js'
 import { buildRiverFlow } from './view.js'
+import type { AccessPoint } from './access.js'
 import type { ReleaseSchedule } from './view.js'
 
 const loadReleaseSchedule = (): ReleaseSchedule =>
@@ -19,6 +20,17 @@ const loadReleaseSchedule = (): ReleaseSchedule =>
     ),
   )
 
+/** Reads the access point files, the same ones Eleventy loads as data. */
+const loadAccessPoints = (): AccessPoint[] => {
+  const directory = path.join(process.cwd(), 'src', '_data', 'accessPoints')
+  return fs
+    .readdirSync(directory)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) =>
+      JSON.parse(fs.readFileSync(path.join(directory, file), 'utf8')),
+    )
+}
+
 /**
  * Adds the `riverFlow` global data used by the river flow page, and the
  * locale-aware formatting filters its components use.
@@ -27,7 +39,7 @@ const addRiverFlow = async (eleventyConfig) => {
   const readings = await fetchReadings()
   eleventyConfig.addGlobalData(
     'riverFlow',
-    buildRiverFlow(readings, loadReleaseSchedule()),
+    buildRiverFlow(readings, loadReleaseSchedule(), loadAccessPoints()),
   )
 
   const locale = (context) => context.page?.lang || 'en'
