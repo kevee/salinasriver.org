@@ -227,5 +227,6 @@
     }
   ],
   "mileage": 0.09,
-  "county": "San Luis Obispo"
+  "county": "San Luis Obispo",
+  "riverMile": 132.7
 }

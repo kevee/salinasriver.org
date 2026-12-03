@@ -160,7 +160,8 @@
       "width": "Una línea más ancha significa que fluye más agua.",
       "dry": "Una línea discontinua significa que no hay flujo, lo que puede ser un cauce seco o, más cerca de la laguna, agua estancada.",
       "unknown": "Una línea de puntos no tiene medición actual.",
-      "tank": "Cada embalse se representa como un tanque. Las marcas indican el nivel mínimo y, en el lago Nacimiento, el aliviadero."
+      "tank": "Cada embalse se representa como un tanque. Las marcas indican el nivel mínimo y, en el lago Nacimiento, el aliviadero.",
+      "access": "Un punto pequeño es un punto de acceso. Es verde cuando el caudal está dentro del rango que recomendamos para ese punto de acceso."
     },
     "about": {
       "title": "Acerca de estos datos",

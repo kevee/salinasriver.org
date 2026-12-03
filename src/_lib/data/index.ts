@@ -1,6 +1,7 @@
 import fetchGauges from './fetch-gauges'
 import fetchLagoonGauge from './fetch-lagoon-gauge'
 import addRiverFlow from '../river'
+import { flowStatus } from './flow-status'
 import type { GaugeWithMeasurements } from './fetch-gauges'
 
 interface AccessPoint {
@@ -79,12 +80,7 @@ const addGlobalData = async (eleventyConfig) => {
       const gauge = gauges.find(
         (g: GaugeWithMeasurements) => g.name === gaugeName,
       )
-      if (!gauge || gauge.cfs == null) return null
-      const cfs = gauge.cfs
-      if (cfs <= 0) return 'none'
-      if (cfs < flowLow) return 'below'
-      if (cfs > flowHigh) return 'above'
-      return 'good'
+      return flowStatus(gauge?.cfs, flowLow, flowHigh)
     },
   )
 

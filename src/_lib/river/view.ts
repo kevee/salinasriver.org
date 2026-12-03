@@ -1,10 +1,19 @@
 import i18next from 'i18next'
 import { monitoringLocationUrl } from '../data/usgs.js'
 import gauges from '../data/gauges.js'
+import { flowStatus } from '../data/flow-status.js'
+import type { FlowStatus } from '../data/flow-status.js'
+import { placeAccessPoints } from './access.js'
+import type { AccessPoint } from './access.js'
 import { floodCategory } from './flood.js'
 import type { FloodCategory } from './flood.js'
 import { formatFlow, formatList } from './format.js'
-import { layoutRows, renderRow, renderTank } from './layout.js'
+import {
+  layoutRows,
+  renderRow,
+  renderTank,
+  PASS_HEAD_HEIGHT,
+} from './layout.js'
 import type { Flow } from './layout.js'
 import { localDate } from './readings.js'
 import type { Readings } from './readings.js'
@@ -14,7 +23,8 @@ import type { Station } from './system.js'
 
 /**
  * Turns the river model and today's readings into what the page renders:
- * one row per station, with its drawing, its numbers and its status.
+ * one row per station or access point, with its drawing, its numbers and
+ * its status.
  */
 
 type ReleaseSchedule = {
@@ -74,12 +84,21 @@ type FloodView = {
   url: string
 }
 
+type AccessView = {
+  /**
+   * How the flow at the access point's gauge compares with the range
+   * recommended for it. Null when the gauge has no current reading.
+   */
+  status: FlowStatus | null
+}
+
 type RowView = {
   id: string
-  kind: Station['kind']
+  kind: Station['kind'] | 'access'
   lane: Station['lane']
-  node: 'dot' | 'tank' | 'marker' | 'mouth'
+  node: 'dot' | 'tank' | 'marker' | 'mouth' | 'access'
   translate: Station['translate']
+  /** Site path of the row's page, without the language. */
   link: string | null
   usgsUrl: string | null
   /** Null for stations that do not measure flow. */
@@ -94,6 +113,8 @@ type RowView = {
   release: ReleaseView | null
   /** Null for stations NOAA has no flood stage for. */
   flood: FloodView | null
+  /** Set on access point rows only. */
+  access: AccessView | null
   /** SVG markup for the row's piece of river. */
   graph: string
   /** SVG markup for the reservoir tank. */
@@ -249,7 +270,45 @@ const buildRow = (
     reservoir,
     release,
     flood,
+    access: null,
     tank,
+  }
+}
+
+/**
+ * An access point's row. It says one thing: whether the flow is good there,
+ * judged the same way as on the access point's own page.
+ */
+const buildAccessRow = (
+  point: AccessPoint,
+  stationRows: Omit<RowView, 'graph'>[],
+): Omit<RowView, 'graph'> => {
+  const station = stations.find((s) => s.gauge === point.gauge)
+  const gaugeRow = stationRows.find((row) => row.id === station?.id)
+  return {
+    id: `access-${point.slug}`,
+    kind: 'access',
+    lane: 'main',
+    node: 'access',
+    translate: {
+      en: { name: point.translate.en.title },
+      es: { name: point.translate.es.title },
+    },
+    link: `/access-points/${point.slug}/`,
+    usgsUrl: null,
+    status: null,
+    flow: null,
+    height: null,
+    observedAt: null,
+    provisional: false,
+    lastSeen: null,
+    reservoir: null,
+    release: null,
+    flood: null,
+    access: {
+      status: flowStatus(gaugeRow?.flow, point.flowLow, point.flowHigh),
+    },
+    tank: null,
   }
 }
 
@@ -317,24 +376,44 @@ const buildSummary = (rows: Omit<RowView, 'graph'>[], locale: string) => {
 const buildRiverFlow = (
   readings: Readings,
   schedule: ReleaseSchedule,
+  accessPoints: AccessPoint[] = [],
 ): RiverFlow => {
-  const rows = stations.map((station) => buildRow(station, readings, schedule))
+  const stationRows = stations.map((station) =>
+    buildRow(station, readings, schedule),
+  )
+
+  const placed = placeAccessPoints(stations, accessPoints)
+  const rows = placed.map((item) =>
+    item.point
+      ? buildAccessRow(item.point, stationRows)
+      : stationRows[stations.indexOf(item.station)],
+  )
 
   const layouts = layoutRows(
-    stations.map((station, i) => ({
-      id: station.id,
-      lane: station.lane,
-      flow: (measuresFlow(station) ? rows[i].flow : undefined) as Flow,
-      joins: station.joins,
-    })),
+    placed.map((item, i) =>
+      item.point
+        ? { id: rows[i].id, lane: 'main', flow: undefined, passes: true }
+        : {
+            id: item.station.id,
+            lane: item.station.lane,
+            flow: (measuresFlow(item.station) ? rows[i].flow : undefined) as Flow,
+            joins: item.station.joins,
+          },
+    ),
   )
 
   return {
     generatedAt: readings.generatedAt,
-    rows: rows.map((row, i) => ({ ...row, graph: renderRow(layouts[i]) })),
+    rows: rows.map((row, i) => ({
+      ...row,
+      graph: renderRow(
+        layouts[i],
+        row.kind === 'access' ? PASS_HEAD_HEIGHT : undefined,
+      ),
+    })),
     summary: {
-      en: buildSummary(rows, 'en'),
-      es: buildSummary(rows, 'es'),
+      en: buildSummary(stationRows, 'en'),
+      es: buildSummary(stationRows, 'es'),
     },
     schedule,
   }
@@ -345,6 +424,7 @@ export { buildRiverFlow, STALE_HOURS }
 export type {
   RiverFlow,
   RowView,
+  AccessView,
   ReservoirView,
   ReleaseView,
   FloodView,

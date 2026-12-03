@@ -22,6 +22,11 @@ type LayoutRow = {
   flow: Flow
   /** Last row of a tributary: its tail curves into the mainstem. */
   joins?: boolean
+  /**
+   * A place on the mainstem that the river runs past, such as an access
+   * point. It measures nothing and never changes how wide the river is drawn.
+   */
+  passes?: boolean
 }
 
 /** A stretch of river between two heights of a row. */
@@ -52,6 +57,8 @@ const TRIBUTARY_X = 78
 const TANK_SIZE = 60
 /** Height of the fixed head drawing. The node sits at its bottom edge. */
 const HEAD_HEIGHT = 24
+/** The shorter head of a row the river runs past, which has less to say. */
+const PASS_HEAD_HEIGHT = 16
 /** The tail is drawn in a 100-unit tall box and stretched to the row. */
 const TAIL_HEIGHT = 100
 
@@ -131,8 +138,8 @@ const chainSegments = (flows: Flow[], holds: boolean[]): LaneSegments[] => {
   })
 }
 
-/** Lays out every row of the diagram. */
-const layoutRows = (rows: LayoutRow[]): RowLayout[] => {
+/** Lays out the rows that are stations: everything the river does not pass. */
+const layoutStations = (rows: LayoutRow[]): RowLayout[] => {
   const layouts: RowLayout[] = rows.map((row) => ({
     id: row.id,
     main: { head: null, tail: null },
@@ -200,6 +207,62 @@ const layoutRows = (rows: LayoutRow[]): RowLayout[] => {
   return layouts
 }
 
+/**
+ * Lays out every row of the diagram.
+ *
+ * Stations are laid out first, as if nothing else were there. The rows the
+ * river runs past are then threaded onto the mainstem below their station.
+ * Between two mainstem stations they share the taper, so the ribbon narrows
+ * or widens evenly through them. Below a tributary row they keep the width
+ * the mainstem has there, so a confluence still widens in its own row.
+ */
+const layoutRows = (rows: LayoutRow[]): RowLayout[] => {
+  const stations = layoutStations(rows.filter((row) => !row.passes))
+  const layouts: RowLayout[] = []
+  let station = 0
+  let i = 0
+  while (i < rows.length) {
+    if (!rows[i].passes) {
+      layouts.push(stations[station++])
+      i++
+      continue
+    }
+    let end = i
+    while (end < rows.length && rows[end].passes) end++
+    const count = end - i
+    const above = i > 0 ? layouts[layouts.length - 1] : undefined
+    const through = above ? above.main.tail : null
+    const tapers = rows[i - 1]?.lane === 'main'
+    /** Flow after `step` of the run's `count + 1` stretches of river. */
+    const flowAt = (step: number): number | null => {
+      if (!through) return null
+      if (!tapers || step === count + 1) return through.to
+      if (through.from === null || through.to === null) return null
+      return through.from + ((through.to - through.from) * step) / (count + 1)
+    }
+    if (above && through && tapers) {
+      above.main.tail = { from: through.from, to: flowAt(1) }
+    }
+    for (let step = 1; step <= count; step++) {
+      const flow = flowAt(step)
+      layouts.push({
+        id: rows[i + step - 1].id,
+        // With no station above, there is no river to draw yet
+        main: through
+          ? {
+              head: { from: flow, to: flow },
+              tail: { from: flow, to: flowAt(step + 1) },
+            }
+          : { head: null, tail: null },
+        tributary: { head: null, tail: null },
+        joins: false,
+      })
+    }
+    i = end
+  }
+  return layouts
+}
+
 const round = (value: number) => Math.round(value * 100) / 100
 
 const line = (x: number, y0: number, y1: number, state: SegmentState) =>
@@ -245,12 +308,13 @@ const svg = (name: string, height: number, stretch: boolean, content: string) =>
 
 /**
  * Renders a row's drawing as two SVG elements. The drawing is decoration:
- * everything it shows is also in the row's text.
+ * everything it shows is also in the row's text. `headHeight` is where the
+ * row's node sits, and must match the row's --rf-node-y in the stylesheet.
  */
-const renderRow = (layout: RowLayout): string => {
+const renderRow = (layout: RowLayout, headHeight = HEAD_HEIGHT): string => {
   const head =
-    drawSegment(MAIN_X, layout.main.head, 0, HEAD_HEIGHT) +
-    drawSegment(TRIBUTARY_X, layout.tributary.head, 0, HEAD_HEIGHT)
+    drawSegment(MAIN_X, layout.main.head, 0, headHeight) +
+    drawSegment(TRIBUTARY_X, layout.tributary.head, 0, headHeight)
   const tributaryTail = layout.tributary.tail
   const tail =
     (tributaryTail
@@ -259,7 +323,7 @@ const renderRow = (layout: RowLayout): string => {
         : drawSegment(TRIBUTARY_X, tributaryTail, 0, TAIL_HEIGHT)
       : '') + drawSegment(MAIN_X, layout.main.tail, 0, TAIL_HEIGHT)
   return (
-    svg('head', HEAD_HEIGHT, false, head) + svg('tail', TAIL_HEIGHT, true, tail)
+    svg('head', headHeight, false, head) + svg('tail', TAIL_HEIGHT, true, tail)
   )
 }
 
@@ -304,6 +368,7 @@ export {
   TRIBUTARY_X,
   TANK_SIZE,
   HEAD_HEIGHT,
+  PASS_HEAD_HEIGHT,
   MIN_WIDTH,
   MAX_WIDTH,
 }

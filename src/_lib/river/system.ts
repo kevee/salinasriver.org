@@ -36,6 +36,13 @@ type Station = {
   joins?: boolean
   /** True where the river ends. Drawn as the river mouth. */
   mouth?: boolean
+  /**
+   * Miles up the Salinas from its mouth, measured along the river. On a
+   * tributary, only the last station has one: where the tributary joins.
+   * Access points are placed between stations by river mile. To measure a
+   * new station, run scripts/calculate-river-miles.mjs with its coordinates.
+   */
+  riverMile?: number
   /** Site path of a page that explains this station, without the language. */
   link?: string
   translate: { en: StationText; es: StationText }
@@ -47,6 +54,7 @@ const stations: Station[] = [
     kind: 'reservoir',
     lane: 'main',
     reservoir: 'santaMargarita',
+    riverMile: 157.8,
     translate: {
       en: { name: 'Santa Margarita Lake', note: 'Behind Salinas Dam' },
       es: { name: 'Lago Santa Margarita', note: 'Detrás de la presa Salinas' },
@@ -57,6 +65,7 @@ const stations: Station[] = [
     kind: 'gauge',
     lane: 'main',
     usgs: 11145500,
+    riverMile: 147.9,
     translate: {
       en: { name: 'Santa Margarita' },
       es: { name: 'Santa Margarita' },
@@ -68,6 +77,7 @@ const stations: Station[] = [
     lane: 'main',
     usgs: 11147500,
     gauge: 'paso',
+    riverMile: 124.7,
     translate: {
       en: { name: 'Paso Robles' },
       es: { name: 'Paso Robles' },
@@ -108,6 +118,7 @@ const stations: Station[] = [
     reservoir: 'nacimiento',
     joins: true,
     link: '/overview/dam-release',
+    riverMile: 107.6,
     translate: {
       en: {
         name: 'Nacimiento Dam release',
@@ -155,6 +166,7 @@ const stations: Station[] = [
     reservoir: 'sanAntonio',
     joins: true,
     link: '/overview/dam-release',
+    riverMile: 103.3,
     translate: {
       en: {
         name: 'San Antonio Dam release',
@@ -174,6 +186,7 @@ const stations: Station[] = [
     lane: 'main',
     usgs: 11150500,
     gauge: 'bradley',
+    riverMile: 96.4,
     translate: {
       en: { name: 'Bradley' },
       es: { name: 'Bradley' },
@@ -185,6 +198,7 @@ const stations: Station[] = [
     lane: 'tributary',
     usgs: 11151300,
     joins: true,
+    riverMile: 68.3,
     translate: {
       en: { name: 'San Lorenzo Creek', note: 'Joins at King City' },
       es: { name: 'Arroyo San Lorenzo', note: 'Se une en King City' },
@@ -196,6 +210,7 @@ const stations: Station[] = [
     lane: 'main',
     usgs: 11151540,
     gauge: 'kingCity',
+    riverMile: 67.4,
     translate: {
       en: { name: 'King City' },
       es: { name: 'King City' },
@@ -207,6 +222,7 @@ const stations: Station[] = [
     lane: 'main',
     usgs: 11151700,
     gauge: 'soledad',
+    riverMile: 46.3,
     translate: {
       en: { name: 'Soledad' },
       es: { name: 'Soledad' },
@@ -218,6 +234,7 @@ const stations: Station[] = [
     lane: 'tributary',
     usgs: 11152050,
     joins: true,
+    riverMile: 45.4,
     translate: {
       en: { name: 'Arroyo Seco', note: 'Joins below Soledad' },
       es: { name: 'Arroyo Seco', note: 'Se une abajo de Soledad' },
@@ -229,6 +246,7 @@ const stations: Station[] = [
     lane: 'main',
     usgs: 11152300,
     gauge: 'chualar',
+    riverMile: 28,
     translate: {
       en: { name: 'Chualar' },
       es: { name: 'Chualar' },
@@ -240,6 +258,7 @@ const stations: Station[] = [
     lane: 'main',
     usgs: 11152500,
     gauge: 'spreckles',
+    riverMile: 13.4,
     translate: {
       en: { name: 'Spreckels', note: 'The last gauge before the ocean' },
       es: { name: 'Spreckels', note: 'El último medidor antes del mar' },
@@ -250,6 +269,7 @@ const stations: Station[] = [
     kind: 'marker',
     lane: 'main',
     link: '/overview/rubber-dam',
+    riverMile: 5,
     translate: {
       en: {
         name: 'Salinas River Diversion Facility',
@@ -268,6 +288,7 @@ const stations: Station[] = [
     kind: 'marker',
     lane: 'main',
     mouth: true,
+    riverMile: 0,
     translate: {
       en: { name: 'Salinas River Lagoon and Monterey Bay' },
       es: { name: 'Laguna del río Salinas y bahía de Monterey' },

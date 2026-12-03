@@ -11,12 +11,36 @@
         @raw="row.tank"
       ></span>
       <span
-        webc:if="row.node !== 'tank'"
+        webc:if="row.node === 'access'"
+        :class="'rf-node rf-node--access rf-node--access-' + (row.access.status || 'unknown')"
+      ></span>
+      <span
+        webc:if="row.node !== 'tank' && row.node !== 'access'"
         :class="'rf-node rf-node--' + row.node + ' rf-node--' + (row.status || 'none') + (row.flood && row.flood.category !== 'none' ? ' rf-node--alert' : '')"
       ></span>
     </div>
 
-    <div class="rf-text">
+    <!-- An access point: its name, linked to its page, and how the flow is -->
+    <div class="rf-text" webc:if="row.access">
+      <p class="rf-access">
+        <visually-hidden>
+          <span webc:nokeep @text="t('accessPoint') + ':'"></span>
+        </visually-hidden>
+        <a :href="u(row.link)" @text="row.translate[page.lang].name"></a>
+        <span
+          webc:if="row.access.status"
+          :class="'rf-flow rf-flow--' + row.access.status"
+          @text="t('flow.' + row.access.status)"
+        ></span>
+        <span
+          webc:if="!row.access.status"
+          class="rf-flow rf-flow--unknown"
+          @text="t('riverFlow.noReading')"
+        ></span>
+      </p>
+    </div>
+
+    <div class="rf-text" webc:if="!row.access">
       <h3 class="rf-name">
         <span
           class="rf-tributary"
@@ -186,6 +210,7 @@
     --rf-dry: #7a6240;
     --rf-unknown: #6b6b6b;
     --rf-ink: #1f2933;
+    --rf-good: #3fa34d;
   }
   .rf {
     /* Keep these in step with MAIN_X, TRIBUTARY_X and GRAPH_WIDTH in layout.ts */
@@ -400,6 +425,68 @@
   .rf-node--alert {
     border-color: var(--danger-link);
     box-shadow: 0 0 0 3px var(--danger-light);
+  }
+
+  /*
+   * Access points are smaller than stations: a small dot, the name and one
+   * label. The label's words carry the meaning; the colors only draw the eye.
+   */
+  .rf-row--access {
+    /* Keep in step with PASS_HEAD_HEIGHT in layout.ts */
+    --rf-node-y: 16px;
+  }
+  .rf-node--access {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--rf-ink);
+  }
+  .rf-node--access-good {
+    background: var(--rf-good);
+  }
+  .rf-row--access .rf-text {
+    padding: 0 0 0.5rem 0.5rem;
+  }
+  .rf .rf-access {
+    font-size: 0.9rem;
+    /* Twice --rf-node-y, so the dot lines up with the name */
+    line-height: 32px;
+  }
+  .rf-flow {
+    display: inline-block;
+    margin-left: 0.25rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .rf-flow--good {
+    background: var(--good-light);
+    color: #1a5c1a;
+  }
+  .rf-flow--below,
+  .rf-flow--none {
+    background: var(--callout-light);
+    color: var(--callout-dark);
+  }
+  .rf-flow--above {
+    background: var(--danger-light);
+    color: var(--danger-link);
+  }
+  .rf-flow--unknown {
+    padding-left: 0;
+    padding-right: 0;
+    font-size: 0.8rem;
+    font-weight: 400;
+    font-style: italic;
+    color: #595959;
+  }
+  .rf-access-dot {
+    fill: var(--rf-good);
+    stroke: var(--rf-ink);
+    stroke-width: 2;
   }
   .rf-meta .external-link::after {
     margin-left: 0.25rem;
