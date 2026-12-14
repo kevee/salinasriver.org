@@ -6,6 +6,7 @@
   "gauge": "chualar",
   "privatePropertyWarning": false,
   "damRelease": false,
+  "huntingAlert": true,
   "slug": "lagoon",
   "translate": {
     "en": {

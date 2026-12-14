@@ -6,6 +6,7 @@
   "gauge": "chualar",
   "privatePropertyWarning": false,
   "damRelease": false,
+  "huntingAlert": true,
   "slug": "blanco-river-mouth",
   "translate": {
     "en": {

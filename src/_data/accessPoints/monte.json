@@ -6,6 +6,7 @@
   "flowHigh": 100,
   "tresspass": false,
   "ada": false,
+  "huntingAlert": true,
   "gauge": "chualar",
   "directions": {
     "type": "FeatureCollection",

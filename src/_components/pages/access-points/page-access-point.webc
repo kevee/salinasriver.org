@@ -1,11 +1,19 @@
 <h1 @text="l(point.translate, 'title')"></h1>
+<hunting-alert
+  webc:nokeep
+  webc:if="point.huntingAlert && isHuntingSeason()"
+></hunting-alert>
 
 <stats-list webc:nokeep>
   <div>
     <dt @text="t('bestFlow')"></dt>
     <dd>
-      <span @text="formatNumber(point.flowLow)" webc:nokeep webc:if="point.flowLow"></span>
-      <span @text="t('to')" webc:nokeep webc:if="point.flowLow"></span>
+      <span
+        @text="formatNumber(Math.max(0, point.flowLow))"
+        webc:nokeep
+        webc:if="point.flowLow != null"
+      ></span>
+      <span @text="t('to')" webc:nokeep webc:if="point.flowLow != null"></span>
       <span @text="formatNumber(point.flowHigh)" webc:nokeep></span>
       <cfs></cfs>
       <span @text="t('at')" webc:nokeep></span>
