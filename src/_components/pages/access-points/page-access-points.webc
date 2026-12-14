@@ -2,7 +2,7 @@
   <h1 @text="t('accessPoints')"></h1>
   <slot></slot>
   <columns>
-    <div>
+    <div data-access-points-nav>
       <inline-nav>
         <template webc:nokeep webc:for="group of accessPointsByCounty">
           <li class="county-header" :data-county="group.county">
