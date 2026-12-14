@@ -1,0 +1,27 @@
+<div class="hunting-alert" role="note">
+  <p><strong @text="t('huntingAlert.title')"></strong></p>
+  <p @text="t('huntingAlert.body')"></p>
+  <p>
+    <a
+      class="external-link"
+      href="https://www.fws.gov/refuge/salinas-river/visit-us/activities/hunting"
+      target="_blank"
+      @text="t('huntingAlert.link')"
+    ></a>
+  </p>
+</div>
+
+<style>
+  .hunting-alert {
+    padding: 0.8rem;
+    margin: 1rem 0;
+    background-color: var(--callout-light);
+    color: var(--callout-dark);
+    p {
+      margin: 0 0 0.5rem 0;
+    }
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+</style>

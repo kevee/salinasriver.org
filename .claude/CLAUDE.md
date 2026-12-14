@@ -66,6 +66,7 @@ src/
 
 - **Access points**: JSON files in `src/_data/accessPoints/`. Include lat/lon, county, gauge association, flow recommendations, GeoJSON directions, ADA accessibility, and bilingual translate blocks. `riverMile` is the distance up the river from its mouth; run `node scripts/calculate-river-miles.mjs` to set it after adding an access point.
 - **Trips**: JSON files in `src/_data/trips/`. Include route as GeoJSON LineString, put-in/take-out points, and bilingual translate blocks.
+- **Hunting alert**: Set `huntingAlert: true` on an access point or trip in the Salinas River National Wildlife Refuge to show the waterfowl hunting notice (`hunting-alert.webc`) under its title. The notice only shows from October through January (`src/_lib/data/hunting-season.ts`).
 - **Gauges**: Fetched from USGS at build time (`src/_lib/data/fetch-gauges.ts`) through the Water Data API client in `src/_lib/data/usgs.ts`. Six stations with real-time flow (cfs) and height data. A missing reading is `null`, never `0`.
 - **River flow diagram**: The `/river-flow/` page is drawn from the station list in `src/_lib/river/system.ts`. Readings come from USGS, CDEC and San Luis Obispo County (`readings.ts`), flood stages and forecasts come from NOAA (`flood.ts`), the layout is pure (`layout.ts`), and planned dam releases are hand-maintained in `src/_data/releaseSchedule.json`. Access points are placed between the stations by `riverMile` (`access.ts`) and rated with the same rule as the flow badge (`src/_lib/data/flow-status.ts`).
 

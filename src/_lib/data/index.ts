@@ -2,6 +2,7 @@ import fetchGauges from './fetch-gauges'
 import fetchLagoonGauge from './fetch-lagoon-gauge'
 import addRiverFlow from '../river'
 import { flowStatus } from './flow-status'
+import { isHuntingSeason } from './hunting-season'
 import type { GaugeWithMeasurements } from './fetch-gauges'
 
 interface AccessPoint {
@@ -83,6 +84,9 @@ const addGlobalData = async (eleventyConfig) => {
       return flowStatus(gauge?.cfs, flowLow, flowHigh)
     },
   )
+
+  // Whether the refuge's waterfowl hunting season is on at build time
+  eleventyConfig.addFilter('isHuntingSeason', () => isHuntingSeason())
 
   eleventyConfig.addFilter('gauge', (gaugeName: string, attribute: string) => {
     const gauge = gauges.find(

@@ -66,6 +66,11 @@
     "label": "Afternoon wind",
     "warning": "Consider getting an early start. The prevailing north-south winds pick up in the afternoon, and can make paddling difficult."
   },
+  "huntingAlert": {
+    "title": "Waterfowl hunting season",
+    "body": "Waterfowl hunting is allowed in the Salinas River National Wildlife Refuge every day from about mid-October through January, from a half hour before sunrise until sunset. Hunters use the southeast bank of the river, so expect gunfire and make yourself easy to see.",
+    "link": "Hunting rules and dates from the U.S. Fish and Wildlife Service"
+  },
   "flow": {
     "good": "Good flow",
     "below": "Below recommended flow",

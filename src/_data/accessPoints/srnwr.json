@@ -7,6 +7,7 @@
   "gauge": "chualar",
   "tresspass": false,
   "ada": true,
+  "huntingAlert": true,
   "directions": {
     "type": "FeatureCollection",
     "features": [

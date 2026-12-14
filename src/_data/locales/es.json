@@ -66,6 +66,11 @@
     "label": "Viento de la tarde",
     "warning": "Considere comenzar temprano. Los vientos predominantes de norte a sur se levantan por la tarde y pueden dificultar la navegación."
   },
+  "huntingAlert": {
+    "title": "Temporada de caza de aves acuáticas",
+    "body": "Se permite la caza de aves acuáticas en el Refugio Nacional de Vida Silvestre del Río Salinas todos los días, desde aproximadamente mediados de octubre hasta enero, desde media hora antes del amanecer hasta la puesta del sol. Los cazadores usan la orilla sureste del río, así que espere oír disparos y procure que lo vean con facilidad.",
+    "link": "Reglas y fechas de caza del Servicio de Pesca y Vida Silvestre de EE. UU. (en inglés)"
+  },
   "flow": {
     "good": "Buen caudal",
     "below": "Caudal inferior al recomendado",
