@@ -13,6 +13,9 @@ const addMinifyHtml = (eleventyConfig) => {
         .use(
           minify({
             genNameId: false,
+            // Leaflet adds its own classes in the browser, and our map
+            // popups are built in client JS, so those names must survive.
+            filter: /^\.(js-|leaflet-|map-popup-)/,
           })
         )
         .process(content, { sync: true })

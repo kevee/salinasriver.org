@@ -2,10 +2,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const mapContainer = document.getElementById('access-points-map')
   if (!mapContainer) return
 
-  // Match the map height to the nav list height
-  const nav = mapContainer.closest('.columns')?.querySelector('nav.inline-nav')
+  // The production build shortens class names, so this script finds its
+  // elements by data attribute, never by class.
+
+  // Match the map height to the nav list height, but only when the two sit
+  // side by side. Stacked on a phone, a map that tall is hard to scroll past.
+  const nav = document.querySelector('[data-access-points-nav] nav')
   if (nav) {
-    mapContainer.style.height = nav.offsetHeight + 'px'
+    const sideBySide =
+      mapContainer.getBoundingClientRect().top <
+      nav.getBoundingClientRect().bottom
+    if (sideBySide) {
+      mapContainer.style.height = nav.offsetHeight + 'px'
+    }
   }
 
   const map = new L.Map('access-points-map')
@@ -62,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-county]').forEach((el) => {
       el.style.display = ''
     })
-    document.querySelectorAll('.view-county-btn').forEach((btn) => {
+    document.querySelectorAll('[data-view-county]').forEach((btn) => {
       btn.textContent = btn.dataset.labelViewOnly
       btn.removeAttribute('data-active')
     })
@@ -82,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-county]').forEach((el) => {
       el.style.display = el.dataset.county === county ? '' : 'none'
     })
-    document.querySelectorAll('.view-county-btn').forEach((btn) => {
+    document.querySelectorAll('[data-view-county]').forEach((btn) => {
       if (btn.dataset.viewCounty === county) {
         btn.textContent = btn.dataset.labelViewAll
         btn.setAttribute('data-active', '')

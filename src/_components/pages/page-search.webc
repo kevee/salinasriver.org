@@ -4,6 +4,7 @@
     <input
       type="search"
       name="q"
+      data-search-input
       :placeholder="t('search.placeholder')"
       :aria-label="t('search.label')"
     />
@@ -19,7 +20,7 @@
     <h2 class="search-result-title">
       <a href=""></a>
     </h2>
-    <p class="search-result-snippet"></p>
+    <p data-search-snippet></p>
   </div>
 </template>
 
@@ -28,6 +29,8 @@
 </template>
 
 <script>
+  // The production build shortens or drops class names, so this script
+  // finds its elements by data attribute, never by class.
   class SearchResult extends HTMLElement {
     constructor() {
       super()
@@ -38,7 +41,7 @@
       const clone = template.content.cloneNode(true)
 
       const link = clone.querySelector('a')
-      const snippet = clone.querySelector('.search-result-snippet')
+      const snippet = clone.querySelector('[data-search-snippet]')
 
       link.href = this.getAttribute('url')
       link.textContent = this.getAttribute('title') || 'Untitled'
@@ -54,16 +57,16 @@
       this.results = []
     }
 
-    connectedCallback() {
-      this.render()
-    }
-
+    // Nothing shows until a search has run, so an empty search box
+    // doesn't claim there are no results.
     setResults(results) {
       this.results = results
       this.render()
     }
 
     async render() {
+      this.innerHTML = ''
+
       if (this.results.length === 0) {
         const noResultsTemplate = document.getElementById(
           'search-no-results-template'
@@ -72,8 +75,6 @@
         this.appendChild(noResultsClone)
         return
       }
-
-      this.innerHTML = ''
 
       for (const result of this.results) {
         const data = await result.data()
@@ -96,7 +97,7 @@
     if (!query) {
       return
     }
-    document.querySelector('.search-page input[type="search"]').value = query
+    document.querySelector('[data-search-input]').value = query
     const search = await pagefind.search(query)
 
     const searchResultsElement = document.querySelector('search-results')
