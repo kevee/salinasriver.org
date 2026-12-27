@@ -37,7 +37,7 @@
       ></span>
       <span
         webc:if="row.node === 'access'"
-        :class="'rf-node rf-node--access rf-node--access-' + (row.access.status || 'unknown')"
+        class="rf-node rf-node--access"
       ></span>
       <span
         webc:if="row.node !== 'tank' && row.node !== 'access'"
@@ -65,7 +65,11 @@
       </p>
     </div>
 
-    <div class="rf-text" webc:if="!row.access">
+    <!-- Gauges, reservoirs and dam releases sit in a bubble that points at the river -->
+    <div
+      :class="'rf-text' + (row.kind === 'marker' ? '' : ' rf-text--bubble')"
+      webc:if="!row.access"
+    >
       <h3 class="rf-name">
         <span
           class="rf-tributary"
@@ -159,7 +163,7 @@
       <p
         class="rf-detail"
         webc:if="row.release && row.release.planned !== null"
-        @text="t('riverFlow.release.planned', { flow: formatFlow(row.release.planned), month: monthName(row.release.month) })"
+        @raw="t('riverFlow.release.planned', { url: u('/overview/dam-release'), flow: formatFlow(row.release.planned), month: monthName(row.release.month) }) + (row.release.monthToDate !== null ? ' ' + t('riverFlow.release.monthToDate', { flow: formatFlow(row.release.monthToDate) }) : '')"
       ></p>
       <p
         class="rf-detail"
@@ -168,8 +172,8 @@
       ></p>
       <p
         class="rf-detail"
-        webc:if="row.release && row.release.monthToDate !== null"
-        @text="t('riverFlow.release.monthToDate', { flow: formatFlow(row.release.monthToDate) })"
+        webc:if="row.release && row.release.planned === null && row.release.monthToDate !== null"
+        @text="t('riverFlow.release.monthToDateNoPlan', { flow: formatFlow(row.release.monthToDate) })"
       ></p>
 
       <!-- Where the numbers came from, and when -->
@@ -218,7 +222,10 @@
           @text="t('riverFlow.release.agencyReports')"
         ></a>
       </p>
-      <p class="rf-meta" webc:if="row.link">
+      <p
+        class="rf-meta"
+        webc:if="row.link && !(row.release && row.release.planned !== null)"
+      >
         <a :href="u(row.link)" @text="row.translate[page.lang].linkText"></a>
       </p>
     </div>
@@ -235,7 +242,7 @@
     --rf-dry: #7a6240;
     --rf-unknown: #6b6b6b;
     --rf-ink: #1f2933;
-    --rf-good: #3fa34d;
+    --rf-bubble-border: #c5ced6;
   }
   .rf {
     /* Keep these in step with MAIN_X, TRIBUTARY_X and GRAPH_WIDTH in layout.ts */
@@ -258,11 +265,20 @@
     flex: none;
     width: 110px;
   }
+  /*
+   * Only tributary rows draw in the tributary lane. Every other row gives
+   * that space to its text, so the text sits next to the river it describes.
+   */
+  .rf-row--main .rf-graph {
+    width: 64px;
+  }
   .rf-lines svg {
     position: absolute;
     left: 0;
     display: block;
     overflow: visible;
+    /* The drawing is wider than a mainstem row's graph, and must not cover links */
+    pointer-events: none;
   }
   .rf-head {
     top: 0;
@@ -367,6 +383,36 @@
   .rf-text p {
     margin: 0;
   }
+  /*
+   * The bubble: a light border around a station's text, with a pointer on its
+   * left edge at the height of the station's node.
+   */
+  /* Two classes, to outrank the site's rule that drops a list item's last margin */
+  .rf .rf-text--bubble {
+    --rf-pointer: 14px;
+    position: relative;
+    margin: 2px 0 0.9rem 0.75rem;
+    padding: 0.35rem 0.75rem 0.6rem;
+    border: 1px solid var(--rf-bubble-border);
+    border-radius: 8px;
+    background: #fff;
+  }
+  .rf-text--bubble::before {
+    content: '';
+    position: absolute;
+    /* The bubble starts 2px down the row and has a 1px border */
+    top: calc(var(--rf-node-y) - 3px);
+    left: 0;
+    width: var(--rf-pointer);
+    height: var(--rf-pointer);
+    box-sizing: border-box;
+    border: solid var(--rf-bubble-border);
+    border-width: 0 0 1px 1px;
+    background: #fff;
+    transform: translate(-50%, -50%) rotate(45deg);
+    /* Half a pixel past the border, so the square covers the bubble's edge */
+    margin-left: -0.5px;
+  }
   .rf .rf-name {
     font-family: 'Poppins', sans-serif;
     margin: 0;
@@ -385,7 +431,7 @@
     color: var(--rf-unknown);
   }
   .rf-row--tributary .rf-text {
-    padding-top: 0.15rem;
+    padding-top: 0.3rem;
   }
   .rf-note,
   .rf-meta {
@@ -453,8 +499,9 @@
   }
 
   /*
-   * Access points are smaller than stations: a small dot, the name and one
-   * label. The label's words carry the meaning; the colors only draw the eye.
+   * Access points are smaller than stations: a small square, the name and one
+   * label. The square stays white whatever the flow, so it never competes with
+   * the stations. The label's words carry the meaning.
    */
   .rf-row--access {
     /* Keep in step with PASS_HEAD_HEIGHT in layout.ts */
@@ -463,12 +510,8 @@
   .rf-node--access {
     width: 12px;
     height: 12px;
-    border-radius: 50%;
     background: #fff;
     border: 2px solid var(--rf-ink);
-  }
-  .rf-node--access-good {
-    background: var(--rf-good);
   }
   .rf-row--access .rf-text {
     padding: 0 0 0.5rem 0.5rem;
@@ -508,8 +551,8 @@
     font-style: italic;
     color: #595959;
   }
-  .rf-access-dot {
-    fill: var(--rf-good);
+  .rf-access-square {
+    fill: #fff;
     stroke: var(--rf-ink);
     stroke-width: 2;
   }
