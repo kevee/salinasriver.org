@@ -127,7 +127,7 @@
   },
   "riverFlow": {
     "title": "River flow",
-    "intro": "How water is moving through the Salinas River system right now, from the headwaters to the ocean.",
+    "intro": "Where water is moving and stored along the Salinas River. This page is updated several times a day.",
     "diagramHeading": "Upstream to downstream",
     "diagramLabel": "The Salinas River system in river order, from Santa Margarita Lake to Monterey Bay",
     "tributary": "Tributary",
@@ -145,8 +145,9 @@
       "noStorage": "No current storage reading."
     },
     "release": {
-      "planned": "The agency plans to average {{flow}} cfs in {{month}}.",
-      "monthToDate": "So far this month the release has averaged {{flow}} cfs.",
+      "planned": "<a href=\"{{url}}\">Planned release</a> average of {{flow}} cfs in {{month}}.",
+      "monthToDate": "So far the average has been {{flow}} cfs.",
+      "monthToDateNoPlan": "So far this month the release has averaged {{flow}} cfs.",
       "notGauged": "No public gauge measures this release.",
       "noPlan": "No release schedule has been published for this year.",
       "agencyReports": "Agency reservoir reports"
@@ -167,7 +168,7 @@
       "dry": "Dashed line means no flow, which could be a dry riverbed or closer to the lagoon, standing water.",
       "unknown": "A dotted line has no current measurement.",
       "tank": "Every reservoir is represented as a tank. Tick marks show the minimum pool and, at Lake Nacimiento, the spillway.",
-      "access": "A small dot is an access point. It is green when the flow is in the range we recommend for that access point."
+      "access": "A small square is an access point."
     },
     "about": {
       "title": "About this data",

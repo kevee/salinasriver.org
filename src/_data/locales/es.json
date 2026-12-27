@@ -127,7 +127,7 @@
   },
   "riverFlow": {
     "title": "Caudal del río",
-    "intro": "Cómo se mueve el agua por el sistema del río Salinas en este momento, desde la cabecera hasta el mar.",
+    "intro": "Dónde se mueve y se almacena el agua a lo largo del río Salinas. Esta página se actualiza varias veces al día.",
     "diagramHeading": "De río arriba a río abajo",
     "diagramLabel": "El sistema del río Salinas en orden río abajo, desde el lago Santa Margarita hasta la bahía de Monterey",
     "tributary": "Afluente",
@@ -145,8 +145,9 @@
       "noStorage": "Sin lectura actual de almacenamiento."
     },
     "release": {
-      "planned": "La agencia prevé un promedio de {{flow}} pcs en {{month}}.",
-      "monthToDate": "En lo que va del mes, el desembalse ha promediado {{flow}} pcs.",
+      "planned": "<a href=\"{{url}}\">Desembalse previsto</a> promedio de {{flow}} pcs en {{month}}.",
+      "monthToDate": "Hasta ahora, el promedio ha sido de {{flow}} pcs.",
+      "monthToDateNoPlan": "En lo que va del mes, el desembalse ha promediado {{flow}} pcs.",
       "notGauged": "Ningún medidor público mide este desembalse.",
       "noPlan": "No se ha publicado un calendario de desembalses para este año.",
       "agencyReports": "Informes de embalses de la agencia"
@@ -167,7 +168,7 @@
       "dry": "Una línea discontinua significa que no hay flujo, lo que puede ser un cauce seco o, más cerca de la laguna, agua estancada.",
       "unknown": "Una línea de puntos no tiene medición actual.",
       "tank": "Cada embalse se representa como un tanque. Las marcas indican el nivel mínimo y, en el lago Nacimiento, el aliviadero.",
-      "access": "Un punto pequeño es un punto de acceso. Es verde cuando el caudal está dentro del rango que recomendamos para ese punto de acceso."
+      "access": "Un cuadrado pequeño es un punto de acceso."
     },
     "about": {
       "title": "Acerca de estos datos",
